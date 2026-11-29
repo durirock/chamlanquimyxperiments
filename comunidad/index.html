@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Comunidad · Libro de visitas · Chamalnquimyst</title>
+<meta name="description" content="El libro de visitas de Chamalnquimyst y Killer Pendiente: deja tu huella, responde a otros, y deja que la comunidad tome vida propia.">
+<meta name="theme-color" content="#060908">
+<link rel="icon" href="../killerpendiente/icono.svg" type="image/svg+xml">
+<style>
+:root {
+  --fondo: #060908; --fondo2: #0b120f; --capa: #101915; --capa2: #15211c; --borde: #1f2d27;
+  --texto: #e6efe9; --tenue: #9db0a7; --apagado: #5f7169;
+  --logro: #7dffb0; --tension: #ffc35a; --alerta: #ff6b78; --violeta: #b48cff;
+  --radio: 18px; --suave: cubic-bezier(.2,.8,.2,1);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--texto); background: var(--fondo); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(1200px 600px at 50% -10%, rgba(125,255,176,.07), transparent 70%), radial-gradient(900px 500px at 90% 30%, rgba(180,140,255,.05), transparent 70%); }
+a { color: var(--logro); }
+button, input, textarea { font: inherit; color: inherit; }
+.cab { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(12px); background: color-mix(in srgb, var(--fondo) 78%, transparent); border-bottom: 1px solid var(--borde); }
+.cab-in { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 20px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--texto); }
+.marca img { width: 30px; height: 30px; }
+.enlaces { display: flex; gap: 8px; flex-wrap: wrap; }
+.enlaces a { text-decoration: none; color: var(--tenue); border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; font-size: 14px; transition: color .2s, border-color .2s; }
+.enlaces a:hover { color: var(--logro); border-color: color-mix(in srgb, var(--logro) 50%, var(--borde)); }
+main { max-width: 760px; margin: 0 auto; padding: 34px 20px 80px; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(38px, 7vw, 58px); line-height: 1.05; margin: 10px 0 10px; }
+.lema { color: var(--tenue); font-size: 19px; margin: 0 0 8px; }
+.cronica { font-family: var(--serif); font-size: 18px; color: #cbd9d1; border-left: 2px solid var(--violeta); padding: 4px 0 4px 18px; margin: 26px 0; }
+.cronica b { color: var(--violeta); font-weight: 600; }
+h2 { font-family: var(--serif); font-weight: 600; font-size: 28px; margin: 40px 0 6px; }
+.sub { color: var(--tenue); margin: 0 0 18px; }
+.tarjeta { background: linear-gradient(180deg, var(--capa), var(--fondo2)); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
+form.firma label { display: block; font-size: 13px; color: var(--tenue); letter-spacing: .04em; margin: 12px 0 5px; }
+form.firma input, form.firma textarea { width: 100%; background: var(--fondo2); border: 1px solid var(--borde); border-radius: 12px; padding: 11px 13px; outline: none; transition: border-color .2s; }
+form.firma input:focus, form.firma textarea:focus { border-color: color-mix(in srgb, var(--logro) 60%, var(--borde)); }
+form.firma textarea { min-height: 120px; resize: vertical; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .dos { grid-template-columns: 1fr; } }
+.cuenta { text-align: right; font-size: 12px; color: var(--apagado); }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.boton { background: linear-gradient(135deg, #7dffb0, #4fd8a0); color: #03140b; font-weight: 800; border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; transition: transform .2s var(--suave), filter .2s; }
+.boton:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.boton:disabled { opacity: .5; cursor: wait; transform: none; }
+.boton.sec { background: none; color: var(--tenue); border: 1px solid var(--borde); font-weight: 600; }
+.aviso { font-size: 14px; color: var(--tenue); min-height: 1.4em; }
+.aviso.ok { color: var(--logro); } .aviso.mal { color: var(--alerta); }
+.huellas { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.huella { position: relative; background: var(--capa); border: 1px solid var(--borde); border-radius: var(--radio); padding: 18px 20px 14px; animation: nace .6s var(--suave); }
+.huella.nueva { border-color: color-mix(in srgb, var(--logro) 45%, var(--borde)); box-shadow: 0 0 40px rgba(125,255,176,.08); }
+@keyframes nace { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.quien { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.quien b { font-size: 17px; }
+.quien .lugar { color: var(--tenue); font-size: 14px; }
+.quien .cuando { margin-left: auto; color: var(--apagado); font-size: 13px; }
+.msj { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 6px; font-family: var(--serif); font-size: 18px; color: #dbe7e0; }
+.acciones { display: flex; gap: 14px; font-size: 14px; }
+.acciones button { background: none; border: 0; color: var(--tenue); padding: 2px 0; cursor: pointer; }
+.acciones button:hover { color: var(--logro); }
+.hilo { margin: 10px 0 2px 6px; padding-left: 16px; border-left: 1px solid var(--borde); display: flex; flex-direction: column; gap: 10px; }
+.resp .msj { font-size: 16px; margin: 4px 0; }
+.resp .quien b { font-size: 15px; }
+form.responder { margin-top: 10px; }
+form.responder .dos { grid-template-columns: 1fr 1fr; }
+form.responder textarea { min-height: 70px; }
+.vacio { text-align: center; color: var(--tenue); padding: 30px 10px; font-family: var(--serif); font-size: 18px; }
+.normas { font-size: 15px; color: var(--tenue); }
+.normas li { margin: 4px 0; }
+.crisis { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--alerta) 35%, var(--borde)); background: color-mix(in srgb, var(--alerta) 6%, transparent); font-size: 15px; }
+.mas { display: block; margin: 20px auto 0; }
+.pie { text-align: center; color: var(--apagado); font-size: 13px; margin-top: 50px; }
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div class="cab-in">
+    <a class="marca" href="./"><img src="../killerpendiente/icono.svg" alt=""><span>La Comunidad</span></a>
+    <nav class="enlaces" aria-label="Ecosistema">
+      <a href="../killerpendiente/">Killer Pendiente</a>
+      <a href="https://musicosmosonline.com/kpweb/" target="_blank" rel="noopener">kpweb ↗</a>
+      <a href="https://musicosmosonline.com/chamalnquimyst.html" target="_blank" rel="noopener">Sol ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="lema">◈ Libro de visitas</p>
+  <h1>La Comunidad</h1>
+  <p class="lema">Un lugar para dejar huella, leerse y responderse. Lo que pase aquí lo escriben quienes pasan.</p>
+
+  <div class="cronica">
+    En la era de <b>Durakinesis</b>, lo más vivo no fue la web: fue su <b>libro de visitas</b>.
+    La gente empezó a firmar, a contestarse, a volver. Sin que nadie lo organizara, se formó una comunidad
+    con vida propia. Este libro es la semilla de lo mismo: cada firma es una espora.
+  </div>
+
+  <section aria-labelledby="t-firma">
+    <h2 id="t-firma">Firma el libro</h2>
+    <p class="sub">Sin cuenta ni contraseña. Usa un apodo si prefieres: aquí cuenta lo que dices, no quién eres.</p>
+    <form class="firma tarjeta" id="f-firma" autocomplete="off">
+      <div class="dos">
+        <div><label for="f-nombre">Nombre o apodo</label><input id="f-nombre" maxlength="40" required placeholder="cómo quieres aparecer"></div>
+        <div><label for="f-lugar">Desde dónde (opcional)</label><input id="f-lugar" maxlength="40" placeholder="ciudad, bosque, planeta…"></div>
+      </div>
+      <label for="f-msj">Tu huella</label>
+      <textarea id="f-msj" maxlength="1200" required placeholder="Qué te trajo aquí, qué estás postergando, qué quieres decirle a quien venga después…"></textarea>
+      <div class="cuenta"><span id="f-cuenta">0</span> / 1200</div>
+      <input class="trampa" id="f-web" tabindex="-1" aria-hidden="true" placeholder="no llenar">
+      <div class="fila">
+        <span class="aviso" id="f-aviso" role="status"></span>
+        <button class="boton" id="f-enviar">◈ Dejar mi huella</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="t-huellas">
+    <h2 id="t-huellas">Huellas</h2>
+    <p class="sub" id="h-estado">Cargando el libro…</p>
+    <div class="huellas" id="huellas"></div>
+    <button class="boton sec mas" id="b-mas" hidden>Ver huellas más antiguas</button>
+  </section>
+
+  <section aria-labelledby="t-normas">
+    <h2 id="t-normas">Normas de la casa</h2>
+    <ul class="normas">
+      <li>Trata a los demás como a alguien que también está intentando cruzar su umbral.</li>
+      <li>No publiques datos personales tuyos ni de otros (teléfonos, direcciones, correos, diagnósticos).</li>
+      <li>Nada de publicidad ni enlaces de spam. Lo que rompa estas normas se retira.</li>
+      <li>Este libro es público y queda escrito: lo que firmes lo podrá leer cualquiera.</li>
+      <li>La Comunidad no es un espacio de atención clínica ni de urgencias.</li>
+    </ul>
+    <div class="crisis">
+      ◇ Si estás en crisis o piensas en hacerte daño, busca ayuda ahora: en Chile, línea de prevención del suicidio
+      <b>*4141</b> (gratis, 24 horas) o <b>131</b> SAMU. En otros países: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.
+    </div>
+  </section>
+
+  <p class="pie">Chamalnquimyst Labs · el libro guarda nombre, lugar y mensaje; nada más (ni correo, ni ubicación, ni dirección IP en el texto).</p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Configuración pública del proyecto (no es secreta: la seguridad la ponen las reglas de Firestore)
+  const CONFIG = {
+    apiKey: "AIzaSyCryyIRkWlA_KDzBKV_LNclVlKv3bS-uiE",
+    authDomain: "killer-pendiente-f16fd.firebaseapp.com",
+    projectId: "killer-pendiente-f16fd",
+    appId: "1:862695509062:web:7d1ade4296b962905a8e47"
+  };
+  const POR_PAGINA = 30;
+  const ESPERA_MS = 45000;               // entre firmas desde un mismo navegador
+  const $ = (s) => document.querySelector(s);
+
+  let db = null;
+  try { firebase.initializeApp(CONFIG); db = firebase.firestore(); }
+  catch (e) { $('#h-estado').textContent = 'No se pudo abrir el libro (sin conexión).'; return; }
+  const libro = db.collection('libro_visitas');
+
+  const fecha = (ts) => {
+    const d = ts && ts.toDate ? ts.toDate() : new Date();
+    return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function quien(d) {
+    const q = el('div', 'quien');
+    q.append(el('b', '', d.nombre || 'Alguien'));
+    if (d.lugar) q.append(el('span', 'lugar', '· ' + d.lugar));
+    q.append(el('span', 'cuando', fecha(d.fecha)));
+    return q;
+  }
+  function limpio(s, max) { return String(s || '').replace(/\s+$/g, '').replace(/^\s+/g, '').slice(0, max); }
+  // pausas: 45 s entre firmas, 12 s entre respuestas (una conversación necesita más ritmo)
+  function puedeFirmar(clave, ms) {
+    try { const u = +localStorage.getItem(clave || 'libro-ultima') || 0; return Date.now() - u > (ms || ESPERA_MS); } catch (e) { return true; }
+  }
+  function marcarFirma(clave) { try { localStorage.setItem(clave || 'libro-ultima', String(Date.now())); } catch (e) { } }
+  function mias() { try { return JSON.parse(localStorage.getItem('libro-mias') || '[]'); } catch (e) { return []; } }
+  function guardarMia(id) { try { const m = mias(); m.unshift(id); localStorage.setItem('libro-mias', JSON.stringify(m.slice(0, 40))); } catch (e) { } }
+
+  // ── Firmar ──
+  const msj = $('#f-msj');
+  msj.addEventListener('input', () => { $('#f-cuenta').textContent = msj.value.length; });
+  $('#f-firma').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const av = $('#f-aviso'); av.className = 'aviso';
+    if ($('#f-web').value) return;                                       // trampa para robots
+    const datos = { nombre: limpio($('#f-nombre').value, 40), lugar: limpio($('#f-lugar').value, 40), mensaje: limpio(msj.value, 1200) };
+    if (!datos.nombre || !datos.mensaje) { av.className = 'aviso mal'; av.textContent = 'Falta tu nombre o tu huella.'; return; }
+    if (!puedeFirmar()) { av.className = 'aviso mal'; av.textContent = 'Respira un momento antes de volver a firmar.'; return; }
+    if (!datos.lugar) delete datos.lugar;
+    $('#f-enviar').disabled = true; av.textContent = 'Escribiendo en el libro…';
+    try {
+      const ref = await libro.add(Object.assign(datos, { fecha: firebase.firestore.FieldValue.serverTimestamp(), oculto: false }));
+      marcarFirma(); guardarMia(ref.id);
+      msj.value = ''; $('#f-cuenta').textContent = '0';
+      av.className = 'aviso ok'; av.textContent = '◈ Tu huella quedó en el libro.';
+    } catch (err) {
+      av.className = 'aviso mal'; av.textContent = 'No se pudo guardar (' + (err.code || 'sin conexión') + '). Intenta de nuevo.';
+    }
+    $('#f-enviar').disabled = false;
+  });
+
+  // ── Leer: las más recientes en vivo; las antiguas, por páginas ──
+  const cont = $('#huellas');
+  const pintadas = new Map();
+  let ultimo = null;
+
+  function pintarHuella(doc, alFinal) {
+    const d = doc.data();
+    if (d.oculto) { const v = pintadas.get(doc.id); if (v) { v.remove(); pintadas.delete(doc.id); } return; }
+    if (pintadas.has(doc.id)) {                       // la fecha del servidor llega un instante después
+      pintadas.get(doc.id).querySelector('.cuando').textContent = fecha(d.fecha); return;
+    }
+    const h = el('article', 'huella' + (mias().includes(doc.id) ? ' nueva' : ''));
+    h.append(quien(d), el('div', 'msj', d.mensaje));
+    const acc = el('div', 'acciones');
+    const bVer = el('button', '', '◇ Ver respuestas'), bResp = el('button', '', '↳ Responder');
+    acc.append(bVer, bResp); h.append(acc);
+    const hilo = el('div', 'hilo'); hilo.hidden = true; h.append(hilo);
+    let abierto = false, off = null;
+    const abrirHilo = () => {
+      if (abierto) return; abierto = true; hilo.hidden = false; bVer.textContent = '◆ Ocultar respuestas';
+      off = libro.doc(doc.id).collection('respuestas').orderBy('fecha').limit(100).onSnapshot((s) => {
+        hilo.querySelectorAll('.resp').forEach((n) => n.remove());
+        const vivas = s.docs.filter((r) => !r.data().oculto);
+        if (!vivas.length && !hilo.querySelector('form')) hilo.prepend(el('div', 'resp sub', 'Aún nadie responde. Puedes ser la primera voz.'));
+        vivas.forEach((r) => { const x = el('div', 'resp'); x.append(quien(r.data()), el('div', 'msj', r.data().mensaje)); hilo.insertBefore(x, hilo.querySelector('form')); });
+      }, () => { });
+    };
+    bVer.onclick = () => {
+      if (abierto) { abierto = false; hilo.hidden = true; bVer.textContent = '◇ Ver respuestas'; if (off) off(); return; }
+      abrirHilo();
+    };
+    bResp.onclick = () => {
+      abrirHilo();
+      if (hilo.querySelector('form')) { hilo.querySelector('textarea').focus(); return; }
+      const f = el('form', 'firma responder');
+      f.innerHTML = '<div class="dos"><input maxlength="40" required placeholder="Tu nombre o apodo"><input maxlength="40" placeholder="Desde dónde (opcional)"></div>' +
+        '<textarea maxlength="800" required placeholder="Tu respuesta…" style="margin-top:8px"></textarea>' +
+        '<div class="fila"><span class="aviso"></span><button class="boton">Responder</button></div>';
+      const [iN, iL] = f.querySelectorAll('input'), ta = f.querySelector('textarea'), av = f.querySelector('.aviso');
+      try { iN.value = localStorage.getItem('libro-nombre') || ''; } catch (e) { }
+      f.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const r = { nombre: limpio(iN.value, 40), lugar: limpio(iL.value, 40), mensaje: limpio(ta.value, 800) };
+        if (!r.nombre || !r.mensaje) return;
+        if (!puedeFirmar('libro-resp', 12000)) { av.className = 'aviso mal'; av.textContent = 'Respira un momento antes de volver a escribir.'; return; }
+        if (!r.lugar) delete r.lugar;
+        f.querySelector('button').disabled = true;
+        try {
+          await libro.doc(doc.id).collection('respuestas').add(Object.assign(r, { fecha: firebase.firestore.FieldValue.serverTimestamp(), oculto: false }));
+          marcarFirma('libro-resp'); try { localStorage.setItem('libro-nombre', r.nombre); } catch (e) { }
+          f.remove();
+        } catch (err) { av.className = 'aviso mal'; av.textContent = 'No se pudo responder (' + (err.code || 'sin conexión') + ').'; f.querySelector('button').disabled = false; }
+      };
+      hilo.append(f); ta.focus();
+    };
+    pintadas.set(doc.id, h);
+    if (alFinal) cont.append(h); else cont.prepend(h);
+  }
+
+  libro.orderBy('fecha', 'desc').limit(POR_PAGINA).onSnapshot((s) => {
+    const nuevos = s.docChanges().filter((c) => c.type === 'added').map((c) => c.doc);
+    if (!ultimo && s.docs.length) ultimo = s.docs[s.docs.length - 1];
+    // los que llegan por primera vez se pintan en orden: arriba los más recientes
+    const primeraCarga = pintadas.size === 0;
+    (primeraCarga ? nuevos : nuevos.slice().reverse()).forEach((d) => pintarHuella(d, primeraCarga));
+    s.docChanges().filter((c) => c.type === 'modified').forEach((c) => pintarHuella(c.doc));
+    $('#h-estado').textContent = pintadas.size ? 'Lo más reciente arriba. Se actualiza solo.' : '';
+    if (!pintadas.size && !cont.querySelector('.vacio')) cont.append(el('div', 'vacio', 'El libro está en blanco. Tu firma puede ser la primera espora.'));
+    if (pintadas.size) { const v = cont.querySelector('.vacio'); if (v) v.remove(); }
+    $('#b-mas').hidden = s.docs.length < POR_PAGINA;
+  }, (err) => {
+    $('#h-estado').textContent = 'El libro todavía no está abierto (' + (err.code || 'error') + ').';
+  });
+
+  $('#b-mas').onclick = async () => {
+    if (!ultimo) return;
+    $('#b-mas').disabled = true;
+    const s = await libro.orderBy('fecha', 'desc').startAfter(ultimo).limit(POR_PAGINA).get().catch(() => null);
+    $('#b-mas').disabled = false;
+    if (!s || !s.docs.length) { $('#b-mas').hidden = true; return; }
+    s.docs.forEach((d) => pintarHuella(d, true));
+    ultimo = s.docs[s.docs.length - 1];
+    if (s.docs.length < POR_PAGINA) $('#b-mas').hidden = true;
+  };
+})();
+</script>
+</body>
+</html>
