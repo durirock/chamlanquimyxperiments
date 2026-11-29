@@ -39,6 +39,15 @@ nav.pestanas::-webkit-scrollbar { display: none; }
 nav.pestanas button { background: none; border: 1px solid transparent; border-radius: 999px; padding: 8px 14px; color: var(--tenue); white-space: nowrap; font-size: 15px; transition: color .2s, border-color .2s, background .2s; }
 nav.pestanas button:hover { color: var(--texto); }
 nav.pestanas .corto { display: none; }
+nav.pestanas a.salida { border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; color: var(--tenue); white-space: nowrap; font-size: 15px; text-decoration: none; transition: color .2s, border-color .2s; }
+nav.pestanas a.salida:hover { color: var(--violeta); border-color: color-mix(in srgb, var(--violeta) 55%, var(--borde)); }
+nav.pestanas a.salida.web:hover { color: var(--logro); border-color: color-mix(in srgb, var(--logro) 55%, var(--borde)); }
+.otras-puertas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.puerta { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 14px; text-decoration: none; color: var(--texto);
+  border: 1px solid var(--borde); background: linear-gradient(180deg, var(--capa), var(--fondo2)); transition: transform .2s var(--suave), border-color .2s; }
+.puerta:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--logro) 50%, var(--borde)); }
+.puerta b { color: var(--logro); } .puerta.com b { color: var(--violeta); }
+.puerta small { color: var(--tenue); }
 nav.pestanas button.activa { color: var(--texto); border-color: color-mix(in srgb, var(--logro) 55%, var(--borde)); background: color-mix(in srgb, var(--logro) 9%, transparent); }
 
 section.panel { display: none; animation: aparecer .5s var(--suave); }
@@ -147,6 +156,8 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
       <button data-p="instrucciones"><span class="largo">Instrucciones</span><span class="corto">Guía</span></button>
       <button data-p="epopeya">Epopeya</button>
       <button data-p="condiciones">Condiciones</button>
+      <a class="salida" href="../comunidad/"><span class="largo">Comunidad</span><span class="corto">Comunidad</span></a>
+      <a class="salida web" href="https://musicosmosonline.com/kpweb/" target="_blank" rel="noopener">kpweb ↗</a>
     </nav>
   </div>
 </header>
@@ -169,6 +180,10 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
     <a id="b-descargar" class="boton-grande" href="#condiciones"><span class="flecha">↓</span><span id="b-descargar-txt">Descargar para Windows</span></a>
     <div class="bajo-boton">Windows 10 / 11 · 64 bits · gratis · <span id="version">versión 8.31</span></div>
     <div id="estado-umbral" class="estado-umbral">Antes de descargar: cruzar «El Umbral» (3 minutos)</div>
+    <div class="otras-puertas">
+    <a class="puerta" href="https://musicosmosonline.com/kpweb/" target="_blank" rel="noopener"><b>◈ kpweb</b><small>KP en el navegador y el celular, sin instalar</small></a>
+    <a class="puerta com" href="../comunidad/"><b>◈ La Comunidad</b><small>el libro de visitas: deja tu huella</small></a>
+    </div>
   </div>
 
   <div class="tres">
@@ -176,7 +191,6 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
     <div class="tarjeta t2"><b>Sostener</b><p>Un timer, tus aspectos, la presión que crece con los días, sin castigo. El Sol de la Voluntad crece contigo.</p></div>
     <div class="tarjeta t3"><b>Reflejar</b><p>Lo hecho en tu vida queda registrado. Patrones, distracciones y logros: un espejo para conocerte.</p></div>
   </div>
-  <p class="otra">¿En el celular? Usa la versión web: <a href="../kpweb/">chamalnquimyst.com/kpweb</a></p>
 </section>
 
 <!-- ═══════════════ INSTRUCCIONES ═══════════════ -->
