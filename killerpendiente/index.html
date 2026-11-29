@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ── cabecera y pestañas ── */
 header.cab { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   background: color-mix(in srgb, var(--fondo) 78%, transparent); border-bottom: 1px solid var(--borde); }
-.cab-in { max-width: 880px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+.cab-in { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; text-decoration: none; color: var(--texto); }
 .marca img { width: 30px; height: 30px; border-radius: 8px; }
 nav.pestanas { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
@@ -140,10 +140,129 @@ kbd { font: 13px ui-monospace, Consolas, monospace; background: var(--capa2); bo
 .resultado.verde h3 { color: var(--logro); } .resultado.ambar h3 { color: var(--tension); } .resultado.pausa h3 { color: var(--alerta); }
 .faltan { color: var(--tension); font-size: 14px; min-height: 1.4em; }
 
+/* ── evolución ── */
+.evol { --oro: #ffd75a; }
+.ev-hero { position: relative; text-align: center; padding: 70px 0 20px; isolation: isolate; }
+.ev-hero::before { content: ""; position: absolute; inset: 10px 0 auto; height: 420px; z-index: -1; pointer-events: none;
+  background: radial-gradient(42% 46% at 50% 38%, #ffd75a2b, transparent 70%), radial-gradient(30% 40% at 30% 60%, #b48cff22, transparent 70%), radial-gradient(30% 40% at 72% 62%, #3fd0ff1c, transparent 70%); }
+.ev-kicker { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: var(--oro);
+  border: 1px solid #ffd75a44; border-radius: 999px; padding: 6px 14px; background: #ffd75a0d; }
+.ev-tit { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 20px 0 12px; letter-spacing: -.01em; }
+.ev-brillo { background: linear-gradient(100deg, #ffd75a 0%, #ff9a3c 30%, #c77dff 60%, #3fd0ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 220% 100%; animation: evBrillo 9s ease-in-out infinite alternate; }
+@keyframes evBrillo { to { background-position: 100% 0; } }
+.ev-lema { color: var(--tenue); max-width: 32em; margin: 0 auto 30px; font-size: clamp(16px, 2.2vw, 19px); }
+.ev-cifras { display: flex; justify-content: center; gap: clamp(18px, 6vw, 56px); margin: 6px 0 28px; }
+.ev-cifras div { display: grid; gap: 2px; }
+.ev-cifras b { font-family: var(--serif); font-size: clamp(36px, 6vw, 50px); line-height: 1; font-variant-numeric: tabular-nums; }
+.ev-cifras div:nth-child(1) b { color: var(--oro); text-shadow: 0 0 28px #ffd75a55; }
+.ev-cifras div:nth-child(2) b { color: var(--violeta); text-shadow: 0 0 28px #b48cff55; }
+.ev-cifras div:nth-child(3) b { color: var(--logro); text-shadow: 0 0 28px #7dffb055; }
+.ev-cifras span { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--apagado); }
+.ev-saltos { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.ev-saltos button { border: 1px solid var(--borde); background: var(--capa); border-radius: 999px; padding: 10px 18px; color: var(--texto); font-size: 15px; transition: border-color .2s, transform .2s var(--suave); }
+.ev-saltos button:hover { transform: translateY(-2px); border-color: #ffd75a77; }
+.ev-saltos button b { color: var(--oro); margin-right: 6px; } .ev-saltos button + button b { color: var(--violeta); }
+
+.ev-sec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 60px 0 8px; scroll-margin-top: 80px; }
+.ev-sec h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4.4vw, 36px); margin: 0; }
+.ev-sec span { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--apagado); }
+.ev-sub { color: var(--tenue); margin: 0 0 26px; }
+
+/* línea del tiempo: arriba el presente (oro), abajo el pasado (frío) */
+.ev-linea { list-style: none; margin: 0; padding: 0 0 0 38px; position: relative; }
+.ev-linea::before, .ev-linea::after { content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; }
+.ev-linea::before { background: var(--grad, linear-gradient(#ffd75a, #2a9d6a)); opacity: .22; }
+.ev-linea::after { background: var(--grad, linear-gradient(#ffd75a, #2a9d6a)); bottom: auto; height: calc(var(--avance, 0) * (100% - 28px));
+  background-size: 100% var(--largo, 100%); background-repeat: no-repeat; box-shadow: 0 0 12px #ffd75a55; transition: height .25s linear; }
+.ev-hito { position: relative; margin: 0 0 18px; opacity: 0; transform: translateY(18px); transition: opacity .7s var(--suave), transform .7s var(--suave); }
+.ev-hito.vis { opacity: 1; transform: none; }
+.ev-hito .punto { position: absolute; left: -33px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 0 4px var(--fondo), 0 0 18px var(--c); }
+.ev-carta { position: relative; border-radius: var(--radio); padding: 18px 20px 16px; border: 1px solid color-mix(in srgb, var(--c) 26%, var(--borde));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, var(--capa)) 0%, var(--fondo2) 70%); transition: transform .25s var(--suave), border-color .25s, box-shadow .25s; }
+.ev-carta:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--c) 60%, var(--borde)); box-shadow: 0 10px 40px -18px var(--c); }
+.ev-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ev-v { font: 800 14px/1 ui-monospace, Consolas, monospace; color: #0a0a08; background: var(--c); padding: 6px 10px; border-radius: 8px; letter-spacing: .02em; }
+.ev-nombre { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.2; }
+.ev-fecha { margin-left: auto; color: var(--apagado); font-size: 13px; letter-spacing: .06em; }
+.ev-plat { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.ev-plat i { font-style: normal; font-size: 12px; letter-spacing: .06em; color: color-mix(in srgb, var(--c) 80%, #fff); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 999px; padding: 2px 9px; }
+.ev-puntos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.ev-puntos li { position: relative; padding-left: 20px; color: #d6e2dc; font-size: 15.5px; line-height: 1.5; }
+.ev-puntos li::before { content: "◆"; position: absolute; left: 0; top: 1px; font-size: 10px; color: var(--c); }
+.ev-frase { margin: 14px 0 0; padding-left: 14px; border-left: 2px solid var(--c); font-family: var(--serif); font-style: italic; color: color-mix(in srgb, var(--c) 45%, #e6efe9); }
+/* el ahora: el único punto que late */
+.ev-hito.ahora .ev-carta { border-color: transparent; background: linear-gradient(135deg, #2a2208 0%, #14110a 55%, var(--fondo2) 100%) padding-box,
+  conic-gradient(from var(--giro, 0deg), #ffd75a, #ff9a3c, #c77dff, #3fd0ff, #ffd75a) border-box; border: 1.5px solid transparent;
+  box-shadow: 0 18px 60px -24px #ffd75a99; animation: evGiro 8s linear infinite; }
+.ev-hito.ahora .ev-nombre { font-size: 28px; }
+.ev-hito.ahora .punto { width: 18px; height: 18px; left: -35px; top: 20px; animation: evLatido 2.2s ease-in-out infinite; }
+.ev-ya { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #1a1200; background: var(--oro); border-radius: 999px; padding: 4px 10px; box-shadow: 0 0 18px #ffd75a88; }
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes evGiro { to { --giro: 360deg; } }
+@keyframes evLatido { 0%, 100% { box-shadow: 0 0 0 4px var(--fondo), 0 0 14px #ffd75a; } 50% { box-shadow: 0 0 0 4px var(--fondo), 0 0 0 10px #ffd75a33, 0 0 34px #ffd75a; } }
+.ev-origen { margin: 8px 0 0 38px; color: var(--apagado); font-size: 14px; font-style: italic; }
+
+/* universos */
+.ev-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.ev-filtros button { border: 1px solid var(--borde); background: var(--fondo2); color: var(--tenue); border-radius: 999px; padding: 8px 15px; font-size: 14.5px; transition: all .2s; }
+.ev-filtros button.activo { color: #03140b; background: var(--logro); border-color: transparent; font-weight: 700; }
+.ev-filtros button small { opacity: .7; margin-left: 4px; }
+.ev-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ev-u { --mx: 50%; --my: 0%; position: relative; overflow: hidden; border-radius: 20px; padding: 20px 18px 16px; display: flex; flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--c) 24%, var(--borde));
+  background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--c) 16%, transparent), transparent 70%), linear-gradient(180deg, var(--capa), var(--fondo2));
+  opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .6s var(--suave), transform .6s var(--suave), border-color .25s, box-shadow .25s; }
+.ev-u.vis { opacity: 1; transform: none; }
+.ev-u:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--borde)); box-shadow: 0 16px 50px -22px var(--c); }
+.ev-u.fuera { display: none; }
+.ev-u-cab { display: flex; gap: 14px; align-items: center; }
+.ev-orbe { position: relative; flex: 0 0 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #fff;
+  font-variant-emoji: text; text-shadow: 0 0 10px #000a;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c) 40%, #fff) 0%, var(--c) 32%, color-mix(in srgb, var(--c2) 70%, #000) 100%);
+  box-shadow: 0 0 26px -2px color-mix(in srgb, var(--c) 70%, transparent), inset -6px -8px 14px #0007; }
+.ev-orbe::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c2) 60%, transparent);
+  border-top-color: transparent; border-left-color: transparent; animation: girar 7s linear infinite; }
+.ev-u-nom { font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.15; }
+.ev-arq { color: var(--c); font-size: 14px; letter-spacing: .04em; margin-top: 2px; }
+.ev-estado { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.ev-estado i { font-style: normal; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; border: 1px solid var(--borde); color: var(--tenue); }
+.ev-estado i.on { color: var(--logro); border-color: #7dffb055; background: #7dffb00f; }
+.ev-estado i.on::before { content: "● "; font-size: 9px; vertical-align: 1px; }
+.ev-psi { color: #cfdcd5; font-size: 15px; line-height: 1.55; margin: 12px 0 12px; }
+.ev-ult { border-top: 1px solid var(--borde); padding-top: 11px; margin-top: auto; }
+.ev-ult .tit { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--c); margin-bottom: 4px; }
+.ev-ult .tit em { font-style: normal; color: var(--apagado); letter-spacing: .06em; text-transform: none; margin-left: 6px; }
+.ev-ult p { margin: 0; color: var(--texto); font-size: 14.5px; line-height: 1.45; }
+.ev-u details { margin-top: 8px; }
+.ev-u summary { cursor: pointer; color: var(--tenue); font-size: 13.5px; list-style: none; display: inline-flex; gap: 6px; align-items: center; }
+.ev-u summary::-webkit-details-marker { display: none; }
+.ev-u summary::before { content: "◇"; color: var(--c); transition: transform .2s; }
+.ev-u details[open] summary::before { content: "◆"; }
+.ev-hist { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 1px solid color-mix(in srgb, var(--c) 40%, transparent); display: grid; gap: 6px; }
+.ev-hist li { font-size: 14px; color: #c9d6cf; line-height: 1.45; }
+.ev-hist li b { display: block; font-size: 11.5px; letter-spacing: .08em; color: var(--apagado); font-weight: 600; }
+.ev-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+.ev-pie a { font-size: 14px; font-weight: 700; text-decoration: none; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 10px; padding: 7px 12px; transition: background .2s; }
+.ev-pie a:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.ev-pie small { color: var(--apagado); font-size: 12.5px; font-style: italic; }
+.ev-cierre { text-align: center; color: var(--tenue); margin: 44px auto 0; max-width: 30em; font-family: var(--serif); font-style: italic; font-size: 18px; }
+.ev-cargando { text-align: center; color: var(--apagado); padding: 40px 0; }
+.ev-aviso { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; border: 1px solid #ffd75a44; background: #ffd75a0a; color: #f3e3a6; border-radius: 999px; padding: 6px 14px; font-size: 14px; transition: border-color .2s; }
+.ev-aviso:hover { border-color: #ffd75a99; }
+.ev-aviso b { color: #1a1200; background: #ffd75a; border-radius: 999px; padding: 1px 8px; font-size: 11px; letter-spacing: .12em; }
+
 footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 14px; text-align: center; padding: 28px 20px 40px; }
-@media (prefers-reduced-motion: reduce) { .enea .gira, section.panel, .resultado.ver { animation: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .enea .gira, section.panel, .resultado.ver { animation: none; } html { scroll-behavior: auto; }
+  .ev-brillo, .ev-hito.ahora .ev-carta, .ev-hito.ahora .punto, .ev-orbe::after { animation: none; }
+  .ev-hito, .ev-u { opacity: 1; transform: none; transition: none; } .ev-linea::after { transition: none; } }
+@media (max-width: 1000px) { .marca span { display: none; } nav.pestanas button, nav.pestanas a.salida { padding: 8px 11px; } }
 @media (max-width: 560px) { .marca { display: none; } .cab-in { padding: 8px 10px; }
-  nav.pestanas { margin: 0; width: 100%; justify-content: space-between; } nav.pestanas button { padding: 7px 10px; font-size: 14px; } nav.pestanas .largo { display: none; } nav.pestanas .corto { display: inline; } .portada svg.enea { opacity: .13; } .glosario { grid-template-columns: 1fr; } .glosario dt { margin-top: 8px; } .epopeya { font-size: 18px; } }
+  nav.pestanas { margin: 0; width: 100%; justify-content: space-between; } nav.pestanas button { padding: 7px 10px; font-size: 14px; } nav.pestanas .largo { display: none; } nav.pestanas .corto { display: inline; } .portada svg.enea { opacity: .13; } .glosario { grid-template-columns: 1fr; } .glosario dt { margin-top: 8px; } .epopeya { font-size: 18px; }
+  .ev-hero { padding-top: 46px; } .ev-linea { padding-left: 30px; } .ev-linea::before, .ev-linea::after { left: 7px; }
+  .ev-hito .punto { left: -29px; } .ev-hito.ahora .punto { left: -31px; } .ev-carta { padding: 16px 15px 14px; }
+  .ev-fecha { margin-left: 0; width: 100%; } .ev-nombre { font-size: 21px; } .ev-hito.ahora .ev-nombre { font-size: 24px; } .ev-origen { margin-left: 30px; } .ev-sec span { flex-basis: 100%; } }
 </style>
 </head>
 <body>
@@ -155,6 +274,7 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
       <button data-p="descargar"><span class="largo">Descargar</span><span class="corto">Descarga</span></button>
       <button data-p="instrucciones"><span class="largo">Instrucciones</span><span class="corto">Guía</span></button>
       <button data-p="epopeya">Epopeya</button>
+      <button data-p="evolucion"><span class="largo">Evolución</span><span class="corto">Versiones</span></button>
       <button data-p="condiciones">Condiciones</button>
       <a class="salida" href="../comunidad/"><span class="largo">Comunidad</span><span class="corto">Comunidad</span></a>
       <a class="salida web" href="https://musicosmosonline.com/kpweb/" target="_blank" rel="noopener">kpweb ↗</a>
@@ -180,6 +300,7 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
     <a id="b-descargar" class="boton-grande" href="#condiciones"><span class="flecha">↓</span><span id="b-descargar-txt">Descargar para Windows</span></a>
     <div class="bajo-boton">Windows 10 / 11 · 64 bits · gratis · <span id="version">versión 8.31</span></div>
     <div id="estado-umbral" class="estado-umbral">Antes de descargar: cruzar «El Umbral» (3 minutos)</div>
+    <div><button class="ev-aviso" id="ev-aviso" data-p2="evolucion"><b>NUEVO</b><span id="ev-aviso-txt">Mira cómo ha evolucionado</span> →</button></div>
     <div class="otras-puertas">
     <a class="puerta" href="https://musicosmosonline.com/kpweb/" target="_blank" rel="noopener"><b>◈ kpweb</b><small>KP en el navegador y el celular, sin instalar</small></a>
     <a class="puerta com" href="../comunidad/"><b>◈ La Comunidad</b><small>el libro de visitas: deja tu huella</small></a>
@@ -309,6 +430,35 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
   </div>
 </section>
 
+<!-- ═══════════════ EVOLUCIÓN (los datos viven en evolucion.json) ═══════════════ -->
+<section id="evolucion" class="panel evol">
+  <div class="ev-hero">
+    <div class="ev-kicker">◈ Evolución</div>
+    <h2 class="ev-tit">De un umbral personal<br>a un <span class="ev-brillo">ecosistema vivo</span></h2>
+    <p class="ev-lema">Cada versión es un paso del mismo viaje. Arriba, lo que acaba de nacer; hacia abajo, el tiempo, hasta la primera chispa.</p>
+    <div class="ev-cifras" aria-live="polite">
+      <div><b data-cifra="hitos">0</b><span>hitos</span></div>
+      <div><b data-cifra="universos">0</b><span>creaciones</span></div>
+      <div><b data-cifra="conectados">0</b><span>unidas a KP</span></div>
+    </div>
+    <div class="ev-saltos">
+      <button data-salto="#ev-versiones"><b>◆</b>Las versiones</button>
+      <button data-salto="#ev-universos"><b>◇</b>Los universos</button>
+    </div>
+  </div>
+
+  <div class="ev-sec" id="ev-versiones"><h2>Las versiones</h2><span>del ahora al origen</span></div>
+  <p class="ev-sub">Solo los hitos: los momentos en que Killer Pendiente aprendió algo nuevo.</p>
+  <ol class="ev-linea" id="ev-linea"><li class="ev-cargando">Cargando la memoria…</li></ol>
+  <p class="ev-origen">Antes de esto, solo había un pendiente que nadie se atrevía a empezar.</p>
+
+  <div class="ev-sec" id="ev-universos"><h2>Los universos</h2><span>creaciones conectadas</span></div>
+  <p class="ev-sub">Cada creación es una parte de la psique con su propio mundo. Lo que representa, cómo se une a KP y qué ha aprendido últimamente.</p>
+  <div class="ev-filtros" id="ev-filtros" role="group" aria-label="Filtrar universos"></div>
+  <div class="ev-grilla" id="ev-grilla"></div>
+  <p class="ev-cierre">Ninguna parte crece sola. Cuando avanzas en una, todas lo sienten.</p>
+</section>
+
 <!-- ═══════════════ CONDICIONES Y UMBRAL ═══════════════ -->
 <section id="condiciones" class="panel texto cond">
   <h2>Condiciones de uso</h2>
@@ -393,12 +543,154 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
   const VIGENCIA_DIAS = 90, PAUSA_DIAS = 7;
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 
+  // ── evolución: se pinta desde evolucion.json (agregar una novedad = agregar una línea allá) ──
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colorOk = (c, d) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : d);
+  const TIPO = { nucleo: 'Núcleo', mundo: 'Mundo', herramienta: 'Herramienta', raiz: 'Raíz' };
+  const sim = (s) => esc(s) + '︎';   // símbolo en modo texto, nunca emoji
+  let evEstado = '';
+  let evObs = null;
+
+  function cargarEvolucion() {
+    if (evEstado) return;
+    evEstado = 'cargando';
+    fetch('evolucion.json', { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { evEstado = 'listo'; pintarEvolucion(d); })
+      .catch(() => { evEstado = ''; $('#ev-linea').innerHTML = '<li class="ev-cargando">No se pudo cargar la evolución. Vuelve a intentarlo en un momento.</li>'; });
+  }
+
+  function hitoHTML(h) {
+    const c = colorOk(h.color, '#7dffb0');
+    const v = /^\d/.test(h.v || '') ? 'v' + h.v : h.v;
+    const plat = (h.plataformas || []).map((p) => `<i>${esc(p)}</i>`).join('');
+    return `<li class="ev-hito${h.ahora ? ' ahora' : ''}" style="--c:${c}">
+      <span class="punto" aria-hidden="true"></span>
+      <article class="ev-carta">
+        <div class="ev-cab"><span class="ev-v">${esc(v)}</span>${h.ahora ? '<span class="ev-ya">Ahora</span>' : ''}<span class="ev-nombre">${esc(h.nombre)}</span><span class="ev-fecha">${esc(h.fecha)}</span></div>
+        ${plat ? `<div class="ev-plat">${plat}</div>` : ''}
+        <ul class="ev-puntos">${(h.puntos || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+        ${h.frase ? `<p class="ev-frase">${esc(h.frase)}</p>` : ''}
+      </article></li>`;
+  }
+
+  function universoHTML(u) {
+    const c = colorOk(u.color, '#7dffb0'), c2 = colorOk(u.color2, c);
+    const ev = u.evolucion || [], ult = ev[0], resto = ev.slice(1);
+    let enlace = '';
+    if (u.url === './') enlace = '<a href="#descargar">Descargar</a>';
+    else if (/^https:\/\//.test(u.url || '')) enlace = `<a href="${esc(u.url)}" target="_blank" rel="noopener">Entrar ↗</a>`;
+    else if (/^\.\.?\//.test(u.url || '')) enlace = `<a href="${esc(u.url)}">Entrar</a>`;
+    return `<article class="ev-u" data-tipo="${esc(u.tipo)}" data-con="${u.conectado ? 1 : 0}" style="--c:${c};--c2:${c2}">
+      <div class="ev-u-cab"><div class="ev-orbe" aria-hidden="true">${sim(u.simbolo)}</div>
+        <div><div class="ev-u-nom">${esc(u.nombre)}</div><div class="ev-arq">${esc(u.arquetipo)}</div></div></div>
+      <div class="ev-estado"><i>${TIPO[u.tipo] || 'Creación'}</i>${u.conectado ? '<i class="on">Unida a KP</i>' : '<i>Por unir</i>'}</div>
+      <p class="ev-psi">${esc(u.psique)}</p>
+      ${ult ? `<div class="ev-ult"><div class="tit">Lo último<em>${esc(ult.f)}</em></div><p>${esc(ult.t)}</p>
+        ${resto.length ? `<details><summary>Su evolución · ${resto.length} más</summary><ol class="ev-hist">${resto.map((e) => `<li><b>${esc(e.f)}</b>${esc(e.t)}</li>`).join('')}</ol></details>` : ''}</div>` : ''}
+      <div class="ev-pie">${enlace}${u.oculto ? `<small>${esc(u.oculto)}</small>` : ''}</div>
+    </article>`;
+  }
+
+  function contar(el, hasta) {
+    if (QUIETO) { el.textContent = hasta; return; }
+    const t0 = performance.now(), dur = 1300;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(hasta * e);
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+
+  function pintarEvolucion(d) {
+    const kp = Array.isArray(d.kp) ? d.kp : [], uni = Array.isArray(d.universos) ? d.universos : [];
+    const linea = $('#ev-linea');
+    linea.innerHTML = kp.map(hitoHTML).join('');
+    linea.style.setProperty('--grad', `linear-gradient(to bottom, ${kp.map((h) => colorOk(h.color, '#7dffb0')).join(', ') || '#ffd75a, #2a9d6a'})`);
+    $('#ev-grilla').innerHTML = uni.map(universoHTML).join('');
+
+    // aviso en la portada: la versión más nueva
+    if (kp[0]) $('#ev-aviso-txt').textContent = `${kp[0].nombre} · ver la evolución`;
+
+    // cifras
+    const cifras = { hitos: kp.length, universos: uni.length, conectados: uni.filter((u) => u.conectado).length };
+    $$('[data-cifra]').forEach((b) => { b.dataset.hasta = cifras[b.dataset.cifra] || 0; });
+
+    // filtros
+    const FILTROS = [
+      ['todos', 'Todas', () => true],
+      ['mundo', 'Mundos', (u) => u.tipo === 'mundo' || u.tipo === 'nucleo'],
+      ['herramienta', 'Herramientas', (u) => u.tipo === 'herramienta'],
+      ['kp', 'Unidas a KP', (u) => u.conectado],
+    ];
+    const caja = $('#ev-filtros');
+    caja.innerHTML = FILTROS.map(([id, txt, f], i) => `<button data-f="${id}" class="${i ? '' : 'activo'}" aria-pressed="${!i}">${txt}<small>${uni.filter(f).length}</small></button>`).join('');
+    const cartas = $$('#ev-grilla .ev-u');
+    caja.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const f = FILTROS.find((x) => x[0] === b.dataset.f)[2];
+      caja.querySelectorAll('button').forEach((x) => { x.classList.toggle('activo', x === b); x.setAttribute('aria-pressed', x === b); });
+      cartas.forEach((el, i) => el.classList.toggle('fuera', !f(uni[i])));
+    };
+
+    // aparición al entrar en pantalla (escalonada)
+    const vistos = $$('.ev-hito, .ev-u, .ev-cifras');
+    if (QUIETO || !('IntersectionObserver' in window)) {
+      vistos.forEach((el) => el.classList.add('vis'));
+      $$('[data-cifra]').forEach((b) => { b.textContent = b.dataset.hasta; });
+    } else {
+      evObs = new IntersectionObserver((ents) => {
+        let n = 0;
+        ents.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          evObs.unobserve(el);
+          if (el.classList.contains('ev-cifras')) { el.querySelectorAll('[data-cifra]').forEach((b) => contar(b, +b.dataset.hasta)); return; }
+          el.style.transitionDelay = (n++ * 70) + 'ms';
+          el.classList.add('vis');
+          setTimeout(() => { el.style.transitionDelay = ''; }, 900);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      vistos.forEach((el) => evObs.observe(el));
+    }
+
+    // el rayo de la línea avanza hacia el pasado mientras bajas
+    let pedido = false;
+    const avanzar = () => {
+      pedido = false;
+      if (!$('#evolucion').classList.contains('activa')) return;
+      const r = linea.getBoundingClientRect();
+      const k = Math.max(0, Math.min(1, (innerHeight * 0.62 - r.top) / Math.max(1, r.height)));
+      linea.style.setProperty('--avance', k.toFixed(3));
+      linea.style.setProperty('--largo', Math.max(0, r.height - 28) + 'px');   // el color de la punta = el del hito que tienes al lado
+    };
+    addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(avanzar); } }, { passive: true });
+    evolucionVista = avanzar;
+    avanzar();
+
+    // la luz sigue al puntero en las cartas de universos
+    $('#ev-grilla').addEventListener('pointermove', (ev) => {
+      const el = ev.target.closest('.ev-u'); if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+  }
+  let evolucionVista = () => {};
+  $$('[data-salto]').forEach((b) => b.onclick = () => $(b.dataset.salto).scrollIntoView({ behavior: QUIETO ? 'auto' : 'smooth', block: 'start' }));
+  $('#ev-aviso').onclick = () => ir('evolucion');
+
   // ── pestañas ──
-  const PANELES = ['descargar', 'instrucciones', 'epopeya', 'condiciones'];
+  const PANELES = ['descargar', 'instrucciones', 'epopeya', 'evolucion', 'condiciones'];
   function ir(p, ancla) {
     if (!PANELES.includes(p)) p = 'descargar';
+    if (p === 'evolucion') { cargarEvolucion(); setTimeout(() => evolucionVista(), 80); }
     $$('section.panel').forEach((s) => s.classList.toggle('activa', s.id === p));
     $$('nav.pestanas button').forEach((b) => b.classList.toggle('activa', b.dataset.p === p));
+    const activa = $('nav.pestanas button.activa'), nav = $('nav.pestanas');
+    if (activa && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: activa.offsetLeft - (nav.clientWidth - activa.offsetWidth) / 2, behavior: 'smooth' });
     if (location.hash !== '#' + p) history.replaceState(null, '', '#' + p);
     if (ancla) setTimeout(() => $(ancla).scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     else window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -524,6 +816,7 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
   };
 
   pintarPortada();
+  cargarEvolucion();
 })();
 </script>
 </body>
