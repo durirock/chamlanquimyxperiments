@@ -2,10 +2,27 @@
  "_nota": "Para agregar una novedad: suma un objeto al comienzo de 'kp' o de 'evolucion' del universo. Lo nuevo va arriba.",
  "kp": [
   {
+   "v": "8.37 – 8.39",
+   "nombre": "El avance cuenta",
+   "fecha": "diciembre 2026",
+   "ahora": true,
+   "color": "#ffe27a",
+   "plataformas": [
+    "PC"
+   ],
+   "puntos": [
+    "Registrar avance: si una tarea se traba, anotas qué hiciste y qué falta, ganas parte de sus Pv y la tarea sigue viva; al volver, el timer te muestra el siguiente paso",
+    "Tarea rápida sin trámites: «rápida, aquí en KP» o «fuera de KP», y listo",
+    "KP vive junto al reloj: el ícono queda siempre a la vista, con el cambio de aspecto a un clic derecho",
+    "Agregar tarea desde el ícono: nombre, minutos, Pv y prioridad (150 Pv y 5 minutos de entrada), con ▶ para empezarla de inmediato",
+    "KP se abre al encender el PC (se puede desactivar en Configuración)"
+   ],
+   "frase": "Avanzar también es cruzar el umbral."
+  },
+  {
    "v": "kpweb",
    "nombre": "Herramientas vivas",
    "fecha": "noviembre 2026",
-   "ahora": true,
    "color": "#ffd75a",
    "plataformas": [
     "web",
