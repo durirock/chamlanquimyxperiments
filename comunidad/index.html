@@ -75,6 +75,27 @@ form.responder textarea { min-height: 70px; }
 .normas li { margin: 4px 0; }
 .crisis { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--alerta) 35%, var(--borde)); background: color-mix(in srgb, var(--alerta) 6%, transparent); font-size: 15px; }
 .mas { display: block; margin: 20px auto 0; }
+/* ── bitácora (admin) ── */
+.bitacora { margin-top: 10px; }
+.bt-lista { display: flex; flex-direction: column; gap: 16px; }
+.bt-e { background: linear-gradient(180deg, var(--capa2), var(--fondo2)); border: 1px solid var(--borde); border-left: 2px solid var(--violeta); border-radius: var(--radio); padding: 20px 22px 16px; animation: nace .6s var(--suave); }
+.bt-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.bt-cab h3 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.15; margin: 0; flex: 1 1 260px; }
+.bt-cab time { color: var(--apagado); font-size: 13px; white-space: nowrap; }
+.bt-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.bt-tags i { font-style: normal; font-size: 12px; color: var(--violeta); border: 1px solid color-mix(in srgb, var(--violeta) 35%, var(--borde)); border-radius: 999px; padding: 2px 10px; }
+.bt-txt { font-family: var(--serif); font-size: 18px; color: #dbe7e0; overflow-wrap: anywhere; }
+.bt-txt p { margin: 10px 0; }
+.bt-txt ul { margin: 6px 0 10px; padding-left: 20px; }
+.bt-txt li { margin: 3px 0; }
+.bt-e.cerrada .bt-txt { max-height: 8.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.bt-pie { display: flex; gap: 14px; font-size: 14px; margin-top: 6px; }
+.bt-pie button { background: none; border: 0; color: var(--tenue); padding: 2px 0; cursor: pointer; }
+.bt-pie button:hover { color: var(--logro); }
+.bt-admin { margin-top: 14px; text-align: right; }
+.bt-admin > button { background: none; border: 0; color: var(--apagado); font-size: 13px; cursor: pointer; padding: 4px 0; }
+.bt-admin > button:hover { color: var(--violeta); }
+form.bt-form { margin-top: 12px; text-align: left; }
 .pie { text-align: center; color: var(--apagado); font-size: 13px; margin-top: 50px; }
 </style>
 </head>
@@ -101,6 +122,13 @@ form.responder textarea { min-height: 70px; }
     La gente empezó a firmar, a contestarse, a volver. Sin que nadie lo organizara, se formó una comunidad
     con vida propia. Este libro es la semilla de lo mismo: cada firma es una espora.
   </div>
+
+  <section class="bitacora" aria-labelledby="t-bitacora">
+    <h2 id="t-bitacora">Bitácora</h2>
+    <p class="sub">Lo que va naciendo en el ecosistema completo, contado por quien lo construye.</p>
+    <div class="bt-lista" id="bt-lista"><div class="vacio">Abriendo la bitácora…</div></div>
+    <div class="bt-admin" id="bt-admin"><button type="button" id="bt-abrir">◇ escribir</button></div>
+  </section>
 
   <section aria-labelledby="t-firma">
     <h2 id="t-firma">Firma el libro</h2>
@@ -294,6 +322,120 @@ form.responder textarea { min-height: 70px; }
     s.docs.forEach((d) => pintarHuella(d, true));
     ultimo = s.docs[s.docs.length - 1];
     if (s.docs.length < POR_PAGINA) $('#b-mas').hidden = true;
+  };
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+// ── Bitácora: entradas de bitacora.json (siempre) + las escritas desde aquí (Firestore «comunidad_bitacora») ──
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const lista = $('#bt-lista');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fechaTxt = (d) => d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  // texto plano → párrafos; las líneas que empiezan con «· » o «- » forman una lista
+  function cuerpo(t) {
+    return String(t || '').split(/\n\s*\n/).map((bloque) => {
+      const ls = bloque.split('\n');
+      const items = ls.filter((l) => /^\s*[·\-•]\s+/.test(l));
+      const prosa = ls.filter((l) => !/^\s*[·\-•]\s+/.test(l)).join(' ').trim();
+      return (prosa ? `<p>${esc(prosa)}</p>` : '') + (items.length ? `<ul>${items.map((l) => `<li>${esc(l.replace(/^\s*[·\-•]\s+/, ''))}</li>`).join('')}</ul>` : '');
+    }).join('');
+  }
+  let fijas = [], vivas = [], admin = null, db = null;
+  function pintar() {
+    const todas = fijas.concat(vivas).sort((a, b) => b.cuando - a.cuando);
+    if (!todas.length) { lista.innerHTML = '<div class="vacio">La bitácora aún está en blanco.</div>'; return; }
+    lista.innerHTML = todas.map((e, i) => `<article class="bt-e${i ? ' cerrada' : ''}" data-id="${esc(e.id)}">
+      <div class="bt-cab"><h3>${esc(e.titulo)}</h3><time>${esc(fechaTxt(e.cuando))}</time></div>
+      ${(e.etiquetas || []).length ? `<div class="bt-tags">${e.etiquetas.map((t) => `<i>${esc(t)}</i>`).join('')}</div>` : ''}
+      <div class="bt-txt">${cuerpo(e.texto)}</div>
+      <div class="bt-pie">${i ? '<button type="button" data-leer>◇ Leer completa</button>' : ''}${admin && e.vivo ? '<button type="button" data-borrar>Borrar</button>' : ''}</div>
+    </article>`).join('');
+  }
+  lista.addEventListener('click', async (ev) => {
+    const art = ev.target.closest('.bt-e'); if (!art) return;
+    if (ev.target.closest('[data-leer]')) { art.classList.remove('cerrada'); ev.target.remove(); }
+    if (ev.target.closest('[data-borrar]') && db && confirmarBorrado(art)) {
+      try { await db.collection('comunidad_bitacora').doc(art.dataset.id).delete(); } catch (e) { }
+    }
+  });
+  function confirmarBorrado(art) {       // sin diálogos del navegador: segundo toque confirma
+    const b = art.querySelector('[data-borrar]');
+    if (b.dataset.seguro) return true;
+    b.dataset.seguro = '1'; b.textContent = 'Toca otra vez para borrar';
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.textContent = 'Borrar'; } }, 4000);
+    return false;
+  }
+
+  fetch('bitacora.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+    fijas = (d.entradas || []).map((e) => Object.assign({}, e, { cuando: new Date(e.fecha + 'T12:00:00') }));
+    pintar();
+  }).catch(() => pintar());
+
+  if (!window.firebase) return;
+  let app;
+  try {
+    app = firebase.initializeApp({
+      apiKey: "AIzaSyCryyIRkWlA_KDzBKV_LNclVlKv3bS-uiE",
+      authDomain: "killer-pendiente-f16fd.firebaseapp.com",
+      projectId: "killer-pendiente-f16fd",
+      appId: "1:862695509062:web:7d1ade4296b962905a8e47"
+    }, 'bitacora');
+    db = app.firestore();
+  } catch (e) { return; }
+  db.collection('comunidad_bitacora').orderBy('fecha', 'desc').limit(60).onSnapshot((s) => {
+    vivas = s.docs.map((d) => { const x = d.data(); return { id: d.id, vivo: true, titulo: x.titulo, texto: x.texto, etiquetas: x.etiquetas || [],
+      cuando: x.fecha && x.fecha.toDate ? x.fecha.toDate() : new Date() }; });
+    pintar();
+  }, () => { });
+
+  // ── escribir (solo con una cuenta de Killer Pendiente) ──
+  const caja = $('#bt-admin');
+  let auth = null;
+  try { auth = app.auth(); } catch (e) { }
+  if (!auth) { caja.hidden = true; return; }
+  auth.onAuthStateChanged(async (u) => {
+    admin = null;
+    if (u) { try { const t = await u.getIdTokenResult(); if (t.claims && t.claims.aspecto) admin = t.claims.aspecto; } catch (e) { } }
+    $('#bt-abrir').textContent = admin ? '◈ escribir en la bitácora' : '◇ escribir';
+    pintar();
+  });
+  $('#bt-abrir').onclick = () => {
+    if (caja.querySelector('form')) { caja.querySelector('form').remove(); return; }
+    const f = document.createElement('form');
+    f.className = 'firma tarjeta bt-form'; f.autocomplete = 'off';
+    if (!admin) {
+      f.innerHTML = '<p class="sub" style="margin:0">Entrar con tu cuenta de Killer Pendiente para escribir.</p>' +
+        '<div class="dos"><div><label>Correo</label><input type="email" required autocomplete="username"></div>' +
+        '<div><label>Clave</label><input type="password" required autocomplete="current-password"></div></div>' +
+        '<div class="fila"><span class="aviso" role="status"></span><button class="boton">Entrar</button></div>';
+      f.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const [c, k] = f.querySelectorAll('input'), av = f.querySelector('.aviso');
+        try { await auth.signInWithEmailAndPassword(c.value.trim(), k.value); f.remove(); setTimeout(() => $('#bt-abrir').click(), 400); }
+        catch (e) { av.className = 'aviso mal'; av.textContent = 'No se pudo entrar (' + (e.code || 'sin conexión') + ').'; }
+      };
+    } else {
+      f.innerHTML = '<label>Título</label><input maxlength="120" required>' +
+        '<label>Etiquetas (opcional, separadas por coma)</label><input maxlength="120" placeholder="Todo el universo, Musicosmos…">' +
+        '<label>Texto</label><textarea maxlength="8000" required style="min-height:200px" placeholder="Párrafos separados por una línea en blanco. Una línea que empieza con «· » es parte de una lista."></textarea>' +
+        '<div class="fila"><span class="aviso" role="status"></span><span><button type="button" class="boton sec" data-salir>Salir</button> <button class="boton">◈ Publicar</button></span></div>';
+      f.querySelector('[data-salir]').onclick = () => { auth.signOut(); f.remove(); };
+      f.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const [t, e] = f.querySelectorAll('input'), x = f.querySelector('textarea'), av = f.querySelector('.aviso');
+        const dato = { titulo: t.value.trim().slice(0, 120), texto: x.value.trim().slice(0, 8000), autor: admin,
+          etiquetas: e.value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 6), fecha: firebase.firestore.FieldValue.serverTimestamp() };
+        if (!dato.titulo || !dato.texto) return;
+        f.querySelector('.boton:not(.sec)').disabled = true;
+        try { await db.collection('comunidad_bitacora').add(dato); f.remove(); }
+        catch (err) { av.className = 'aviso mal'; av.textContent = 'No se pudo publicar (' + (err.code || 'sin conexión') + '). ¿Están publicadas las reglas?'; f.querySelector('.boton:not(.sec)').disabled = false; }
+      };
+    }
+    caja.append(f);
+    const primero = f.querySelector('input'); if (primero) primero.focus();
   };
 })();
 </script>
