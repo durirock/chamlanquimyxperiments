@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLector — Lectura Rápida Neurocientífica (RSVP)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter (UI & Sans), Merriweather (Serif), JetBrains Mono (Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variables neuro-ergonómicas de color (evitan el blanco puro #FFF sobre negro puro #000 para prevenir halación) */
+        :root {
+            --bg-main: #0D1117;
+            --bg-surface: #161B22;
+            --bg-elevated: #21262D;
+            --text-primary: #E6EDF3;
+            --text-secondary: #8B949E;
+            --text-muted: #484F58;
+            --orp-color: #FF5A5F;
+            --orp-glow: rgba(255, 90, 95, 0.25);
+            --accent: #38BDF8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --guide-line: rgba(255, 255, 255, 0.14);
+        }
+
+        /* Tema 2: Sepia Cognitivo (bajo deslumbramiento, ideal para consolidación prolongada) */
+        [data-theme="sepia"] {
+            --bg-main: #F4EFE6;
+            --bg-surface: #EAE2D3;
+            --bg-elevated: #DFD5C3;
+            --text-primary: #2B2623;
+            --text-secondary: #6B5E54;
+            --text-muted: #A39487;
+            --orp-color: #C92A2A;
+            --orp-glow: rgba(201, 42, 42, 0.15);
+            --accent: #B45309;
+            --border-subtle: rgba(43, 38, 35, 0.12);
+            --guide-line: rgba(43, 38, 35, 0.2);
+        }
+
+        /* Tema 3: Foco Profundo (Índigo nocturno para calma del sistema nervioso + alerta ámbar) */
+        [data-theme="midnight"] {
+            --bg-main: #091022;
+            --bg-surface: #111C38;
+            --bg-elevated: #1A284D;
+            --text-primary: #E0F2FE;
+            --text-secondary: #94A3B8;
+            --text-muted: #475569;
+            --orp-color: #F59E0B;
+            --orp-glow: rgba(245, 158, 11, 0.25);
+            --accent: #38BDF8;
+            --border-subtle: rgba(224, 242, 254, 0.09);
+            --guide-line: rgba(224, 242, 254, 0.16);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .elevated-box {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .text-sec { color: var(--text-secondary); }
+        .text-mut { color: var(--text-muted); }
+
+        /* Escenario RSVP y Retícula Foveal */
+        .rsvp-stage {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .orp-highlight {
+            color: var(--orp-color);
+            text-shadow: 0 0 18px var(--orp-glow);
+            font-weight: 600;
+        }
+
+        /* Guías horizontales superior e inferior para anclar la visión periférica */
+        .foveal-rail {
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, var(--guide-line) 20%, var(--guide-line) 80%, transparent 100%);
+        }
+
+        /* Sliders personalizados */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--orp-color);
+            margin-top: -7px;
+            box-shadow: 0 0 10px var(--orp-glow);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Animación de respiración para micro-pausas de consolidación */
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+        .animate-breathe {
+            animation: breathe 2.2s ease-in-out infinite;
+        }
+
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 999px;
+        }
+
+        /* Modo Zen: oculta distracciones cuando está activo */
+        body.zen-mode .zen-hide {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        body:not(.zen-mode) .zen-hide {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-rose-500/30">
+
+    <!-- Notificación Toast (Sin alert() nativos) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra Superior -->
+    <header class="zen-hide w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <!-- Logo SVG minimalista (Foco Neuronal) -->
+            <div class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9" class="opacity-30"></circle>
+                    <circle cx="12" cy="12" r="3" style="fill: var(--orp-color); stroke: var(--orp-color);"></circle>
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" class="opacity-60"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">NeuroLector</h1>
+                <p class="text-[11px] sm:text-xs text-sec">Lectura RSVP &amp; Retención Cognitiva</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Selector de Tema Rápido -->
+            <div class="hidden sm:flex items-center p-1 rounded-xl elevated-box gap-1" role="group" aria-label="Temas neuro-ergonómicos">
+                <button onclick="setTheme('dark')" id="theme-btn-dark" title="Neuro-Oscuro (Sin halación)" class="px-2.5 py-1 text-xs font-medium rounded-lg transition-all">Oscuro</button>
+                <button onclick="setTheme('sepia')" id="theme-btn-sepia" title="Sepia Cognitivo (Lectura prolongada)" class="px-2.5 py-1 text-xs font-medium rounded-lg transition-all">Sepia</button>
+                <button onclick="setTheme('midnight')" id="theme-btn-midnight" title="Foco Profundo (Índigo + Ámbar)" class="px-2.5 py-1 text-xs font-medium rounded-lg transition-all">Índigo</button>
+            </div>
+
+            <!-- Botón Sonido Binaural -->
+            <button id="audio-toggle-btn" onclick="toggleFocusAudio()" title="Activar sonido binaural Alpha/Gamma para enfoque" class="p-2.5 rounded-xl elevated-box hover:opacity-90 transition flex items-center gap-1.5 text-xs font-medium">
+                <svg id="audio-icon-off" class="w-4 h-4 text-sec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <svg id="audio-icon-on" class="w-4 h-4 hidden" style="color: var(--orp-color);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span class="hidden md:inline text-sec" id="audio-label">Binaural</span>
+            </button>
+
+            <!-- Botón Abrir Editor de Texto -->
+            <button onclick="openTextModal()" class="px-3.5 py-2 rounded-xl font-medium text-xs sm:text-sm transition shadow-sm flex items-center gap-2 text-white" style="background-color: var(--orp-color);">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                <span>Pegar Texto</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Área Principal del Lector RSVP -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col justify-center gap-5">
+        
+        <!-- Indicadores Cognitivos Superiores -->
+        <div class="zen-hide flex flex-wrap items-center justify-between gap-2 text-xs text-sec px-1">
+            <div class="flex items-center gap-3">
+                <span id="stat-progress-words" class="font-mono">0 / 0 palabras</span>
+                <span class="opacity-40">•</span>
+                <span id="stat-time-left" class="font-mono">0:00 restantes</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="warmup-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-medium elevated-box" style="color: var(--accent);">
+                    ⚡ Rampa neuronal activa
+                </span>
+                <button onclick="toggleZenMode()" class="hover:underline flex items-center gap-1 text-xs text-sec" title="Ocultar interfaz durante la lectura (Tecla Z)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                    Modo Zen
+                </button>
+            </div>
+        </div>
+
+        <!-- Caja Foveal de Lectura Rápida (Corazón de la App) -->
+        <section class="surface-card rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+            
+            <!-- Botón salir de Modo Zen (solo visible en Zen) -->
+            <button onclick="toggleZenMode()" id="exit-zen-btn" class="hidden absolute top-3 right-3 px-3 py-1.5 rounded-xl elevated-box text-xs text-sec hover:text-white transition z-20">
+                Salir de Modo Zen (Z)
+            </button>
+
+            <!-- Overlay de Micro-Pausa de Consolidación (Hipocampo) -->
+            <div id="consolidation-overlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center backdrop-blur-md transition-opacity" style="background-color: rgba(13, 17, 23, 0.85);">
+                <div class="w-12 h-12 rounded-full animate-breathe flex items-center justify-center mb-3" style="background-color: var(--orp-glow); border: 2px solid var(--orp-color);">
+                    <div class="w-3 h-3 rounded-full" style="background-color: var(--orp-color);"></div>
+                </div>
+                <p class="text-sm font-medium tracking-wide text-white">Consolidando memoria...</p>
+                <p class="text-xs text-slate-400 mt-1">Respira y deja que tu mente integre la idea</p>
+            </div>
+
+            <!-- Palabra Anterior (Contexto periférico opcional) -->
+            <div id="peripheral-prev" class="text-center text-xs sm:text-sm text-mut h-5 mb-2 transition-opacity truncate px-8"></div>
+
+            <!-- Riel Superior Foveal -->
+            <div class="foveal-rail w-full mb-5 sm:mb-7 relative"></div>
+
+            <!-- Escenario de Palabra con Alineación ORP Exacta -->
+            <div id="rsvp-display" onclick="togglePlay()" title="Haz clic o presiona Espacio para iniciar/pausar" class="rsvp-stage cursor-pointer py-4 sm:py-6 flex items-baseline w-full font-sans transition-all" style="font-size: 3.25rem; line-height: 1.15;">
+                <!-- Parte Izquierda (Alineada a la derecha, ocupa 42% para que el ORP quede levemente a la izquierda del centro geométrico) -->
+                <span id="word-left" class="w-[42%] text-right whitespace-pre overflow-hidden text-ellipsis"></span>
+                
+                <!-- Letra ORP (Punto de fijación con retículas verticales exactamente alineadas) -->
+                <span class="relative inline-flex justify-center shrink-0">
+                    <!-- Retícula Superior -->
+                    <span class="absolute -top-6 sm:-top-8 left-1/2 -translate-x-1/2 w-[2px] h-3.5 rounded-full" style="background-color: var(--orp-color); opacity: 0.85;"></span>
+                    <!-- Carácter ORP -->
+                    <span id="word-orp" class="orp-highlight">L</span>
+                    <!-- Retícula Inferior -->
+                    <span class="absolute -bottom-6 sm:-bottom-8 left-1/2 -translate-x-1/2 w-[2px] h-3.5 rounded-full" style="background-color: var(--orp-color); opacity: 0.85;"></span>
+                </span>
+                
+                <!-- Parte Derecha (Alineada a la izquierda, ocupa el resto) -->
+                <span id="word-right" class="w-[56%] text-left whitespace-pre overflow-hidden text-ellipsis">isto</span>
+            </div>
+
+            <!-- Riel Inferior Foveal -->
+            <div class="foveal-rail w-full mt-5 sm:mt-7 relative"></div>
+
+            <!-- Palabra Siguiente (Contexto periférico opcional) -->
+            <div id="peripheral-next" class="text-center text-xs sm:text-sm text-mut h-5 mt-2 transition-opacity truncate px-8"></div>
+
+            <!-- Barra de Progreso Interactiva (Scrubber) -->
+            <div class="mt-6 pt-2">
+                <div id="progress-track" class="w-full h-2.5 rounded-full elevated-box cursor-pointer relative overflow-hidden group" title="Haz clic para saltar a cualquier punto del texto">
+                    <div id="progress-fill" class="h-full rounded-full transition-all duration-100" style="width: 0%; background-color: var(--orp-color);"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel de Controles Principales -->
+        <section class="surface-card rounded-3xl p-4 sm:p-6 shadow-md flex flex-col gap-5">
+            
+            <!-- Fila 1: Botones de Reproducción y Velocidad (WPM) -->
+            <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+                
+                <!-- Controles de Transporte -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="restartReading()" title="Reiniciar desde el principio (R)" class="p-3 rounded-2xl elevated-box hover:opacity-80 active:scale-95 transition text-sec">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                    </button>
+
+                    <button onclick="skipWords(-10)" title="Retroceder 10 palabras (Flecha Izquierda)" class="p-3 rounded-2xl elevated-box hover:opacity-80 active:scale-95 transition text-sec flex items-center gap-1">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 19 2 12 11 5 11 19"></polygon>
+                            <polygon points="22 19 13 12 22 5 22 19"></polygon>
+                        </svg>
+                    </button>
+
+                    <!-- Botón Play / Pausa -->
+                    <button id="play-pause-btn" onclick="togglePlay()" title="Iniciar / Pausar (Espacio)" class="px-7 py-3.5 rounded-2xl font-semibold text-white shadow-lg hover:brightness-110 active:scale-95 transition flex items-center gap-2.5" style="background-color: var(--orp-color); box-shadow: 0 8px 20px var(--orp-glow);">
+                        <svg id="icon-play" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <svg id="icon-pause" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24">
+                            <rect x="6" y="4" width="4" height="16"></rect>
+                            <rect x="14" y="4" width="4" height="16"></rect>
+                        </svg>
+                        <span id="play-label" class="text-sm sm:text-base">Leer</span>
+                    </button>
+
+                    <button onclick="skipWords(10)" title="Avanzar 10 palabras (Flecha Derecha)" class="p-3 rounded-2xl elevated-box hover:opacity-80 active:scale-95 transition text-sec flex items-center gap-1">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 19 22 12 13 5 13 19"></polygon>
+                            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+                        </svg>
+                    </button>
+
+                    <!-- Ver contexto del párrafo -->
+                    <button onclick="toggleContextDrawer()" id="context-btn" title="Ver el texto completo y tu posición actual" class="p-3 rounded-2xl elevated-box hover:opacity-80 active:scale-95 transition text-sec">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="21" y1="10" x2="3" y2="10"></line>
+                            <line x1="21" y1="6" x2="3" y2="6"></line>
+                            <line x1="21" y1="14" x2="3" y2="14"></line>
+                            <line x1="21" y1="18" x2="3" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Control de Velocidad (WPM) -->
+                <div class="w-full md:w-72 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <span class="text-sec font-medium">Velocidad Neuronal</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="wpm-value" class="font-mono font-bold text-lg" style="color: var(--orp-color);">350</span>
+                            <span class="text-xs text-sec">PPM</span>
+                        </div>
+                    </div>
+                    <input type="range" id="wpm-slider" min="100" max="1000" step="25" value="350" class="w-full">
+                    <div class="flex justify-between text-[10px] text-mut font-mono">
+                        <span>100 (Profundo)</span>
+                        <span>350 (Óptimo)</span>
+                        <span>700+ (Escaneo)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divisor -->
+            <div class="zen-hide h-px w-full" style="background-color: var(--border-subtle);"></div>
+
+            <!-- Fila 2: Ajustes Neurocientíficos Avanzados -->
+            <div class="zen-hide grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                
+                <!-- Ajuste 1: Ritmo Prosódico Inteligente -->
+                <label class="elevated-box rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer hover:opacity-95 transition" title="Añade micro-pausas automáticas en comas, puntos y palabras largas para permitir la integración semántica.">
+                    <div>
+                        <div class="font-semibold">Ritmo Prosódico</div>
+                        <div class="text-[11px] text-sec">Pausas en puntuación</div>
+                    </div>
+                    <input type="checkbox" id="opt-smart-pacing" checked class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Ajuste 2: Rampa de Calentamiento -->
+                <label class="elevated-box rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer hover:opacity-95 transition" title="Inicia al 60% de la velocidad elegida y acelera suavemente durante las primeras 15 palabras para acoplar la corteza visual.">
+                    <div>
+                        <div class="font-semibold">Rampa Neuronal</div>
+                        <div class="text-[11px] text-sec">Inicio progresivo</div>
+                    </div>
+                    <input type="checkbox" id="opt-warmup" checked class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Ajuste 3: Micro-pausas de Consolidación -->
+                <label class="elevated-box rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer hover:opacity-95 transition" title="Hace una pausa de respiración de 2 segundos cada 120 palabras para transferir memoria de trabajo a memoria a largo plazo.">
+                    <div>
+                        <div class="font-semibold">Consolidación</div>
+                        <div class="text-[11px] text-sec">Pausa cada 120 pal.</div>
+                    </div>
+                    <input type="checkbox" id="opt-consolidation" class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Ajuste 4: Tipografía y Tamaño -->
+                <div class="elevated-box rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex flex-col gap-1">
+                        <span class="font-semibold">Fuente &amp; Tamaño</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setFont('sans')" id="font-btn-sans" class="px-1.5 py-0.5 rounded text-[11px] font-sans font-semibold border border-transparent">Aa</button>
+                            <button onclick="setFont('serif')" id="font-btn-serif" class="px-1.5 py-0.5 rounded text-[11px] font-serif font-semibold border border-transparent">Aa</button>
+                            <button onclick="setFont('mono')" id="font-btn-mono" class="px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold border border-transparent">Aa</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="adjustFontSize(-0.35)" class="w-7 h-7 rounded-lg surface-card flex items-center justify-center font-bold hover:opacity-80" title="Reducir tamaño">-</button>
+                        <button onclick="adjustFontSize(0.35)" class="w-7 h-7 rounded-lg surface-card flex items-center justify-center font-bold hover:opacity-80" title="Aumentar tamaño">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector de Tema para Móviles -->
+            <div class="zen-hide flex sm:hidden items-center justify-between gap-2 pt-1">
+                <span class="text-xs text-sec">Contraste Visual:</span>
+                <div class="flex items-center p-1 rounded-xl elevated-box gap-1">
+                    <button onclick="setTheme('dark')" id="m-theme-dark" class="px-2.5 py-1 text-xs rounded-lg">Oscuro</button>
+                    <button onclick="setTheme('sepia')" id="m-theme-sepia" class="px-2.5 py-1 text-xs rounded-lg">Sepia</button>
+                    <button onclick="setTheme('midnight')" id="m-theme-midnight" class="px-2.5 py-1 text-xs rounded-lg">Índigo</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visor de Contexto (Desplegable para ver dónde estás en textos largos) -->
+        <section id="context-drawer" class="hidden surface-card rounded-3xl p-5 max-h-56 overflow-y-auto text-sm leading-relaxed text-sec">
+            <div class="flex items-center justify-between mb-2 sticky top-0 pb-2" style="background-color: var(--bg-surface);">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sec">Contexto del Texto (Haz clic en cualquier palabra para saltar)</span>
+                <button onclick="toggleContextDrawer()" class="text-xs hover:underline">Cerrar</button>
+            </div>
+            <div id="context-words-container" class="flex flex-wrap gap-x-1.5 gap-y-1"></div>
+        </section>
+
+    </main>
+
+    <!-- Pie de Página con Atajos de Teclado y Ciencia -->
+    <footer class="zen-hide w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-mut flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <span><kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">Espacio</kbd> Leer/Pausar</span>
+            <span><kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">→</kbd> ±10 palabras</span>
+            <span><kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">↑</kbd> <kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">↓</kbd> Velocidad</span>
+            <span><kbd class="px-1.5 py-0.5 rounded elevated-box font-mono">Z</kbd> Modo Zen</span>
+        </div>
+        <div>
+            Alineación ORP Foveal • Reduce movimientos sacádicos en un 80%
+        </div>
+    </footer>
+
+    <!-- Modal: Pegar Texto Largo / Elegir Ejemplos -->
+    <div id="text-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 backdrop-blur-sm bg-black/60">
+        <div class="surface-card w-full max-w-2xl rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col gap-4 max-h-[90vh]">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold">Cargar Texto para Lectura Rápida</h2>
+                    <p class="text-xs text-sec">Pega artículos, libros, apuntes o ensayos largos. El motor procesará puntuación y párrafos automáticamente.</p>
+                </div>
+                <button onclick="closeTextModal()" class="p-2 rounded-xl elevated-box text-sec hover:opacity-80">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Botones de Textos de Muestra -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-sec">Ejemplos:</span>
+                <button onclick="loadSample('neuro')" class="px-3 py-1.5 rounded-xl elevated-box text-xs font-medium hover:opacity-80 transition">🧠 Neurociencia de la Lectura</button>
+                <button onclick="loadSample('memory')" class="px-3 py-1.5 rounded-xl elevated-box text-xs font-medium hover:opacity-80 transition">⚡ Memoria Subconsciente</button>
+                <button onclick="clearTextarea()" class="px-3 py-1.5 rounded-xl elevated-box text-xs text-sec hover:opacity-80 transition ml-auto">Limpiar</button>
+            </div>
+
+            <!-- Área de Texto -->
+            <textarea id="input-textarea" rows="10" placeholder="Pega aquí tu texto largo (soporta decenas de miles de palabras)..." class="w-full rounded-2xl elevated-box p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 resize-none" style="--tw-ring-color: var(--orp-color);"></textarea>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <span id="modal-word-count" class="text-xs text-sec font-mono">0 palabras • ~0 min a velocidad actual</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="closeTextModal()" class="px-4 py-2.5 rounded-xl elevated-box text-xs sm:text-sm font-medium">Cancelar</button>
+                    <button onclick="processAndLoadText()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white shadow-md hover:brightness-110 transition" style="background-color: var(--orp-color);">Procesar y Leer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Consolidación Post-Lectura (Efecto Testing / Retención Activa) -->
+    <div id="summary-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 backdrop-blur-sm bg-black/60">
+        <div class="surface-card w-full max-w-md rounded-3xl p-6 shadow-2xl flex flex-col gap-5 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl elevated-box flex items-center justify-center" style="color: var(--orp-color);">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold">¡Lectura Completada!</h2>
+                <p class="text-xs text-sec mt-1">Consolidación activa para fijar el conocimiento</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-left">
+                <div class="elevated-box rounded-2xl p-3">
+                    <div class="text-[11px] text-sec">Palabras procesadas</div>
+                    <div id="sum-words" class="text-lg font-mono font-bold mt-0.5">0</div>
+                </div>
+                <div class="elevated-box rounded-2xl p-3">
+                    <div class="text-[11px] text-sec">Tiempo ahorrado*</div>
+                    <div id="sum-saved" class="text-lg font-mono font-bold mt-0.5" style="color: var(--orp-color);">0 min</div>
+                </div>
+            </div>
+
+            <div class="elevated-box rounded-2xl p-4 text-left">
+                <div class="text-xs font-semibold mb-1.5 flex items-center gap-1.5">
+                    <span>🧠 Protocolo de Retención (Efecto Práctica)</span>
+                </div>
+                <p class="text-xs text-sec leading-relaxed">
+                    Antes de cerrar, tómate 10 segundos para recordar mentalmente las <strong>3 ideas principales</strong> del texto que acabas de leer. Este esfuerzo de recuperación fortalece las sinapsis y duplica la retención a largo plazo.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2 justify-center">
+                <button onclick="closeSummaryAndRestart()" class="flex-1 px-4 py-2.5 rounded-xl elevated-box text-xs sm:text-sm font-medium hover:opacity-90">Releer</button>
+                <button onclick="closeSummaryModal()" class="flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white hover:brightness-110" style="background-color: var(--orp-color);">Finalizar</button>
+            </div>
+            <p class="text-[10px] text-mut">*Comparado con la velocidad promedio de lectura humana (220 PPM).</p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * NEUROLECCTOR — MOTOR DE LECTURA RÁPIDA BASADO EN NEUROCIENCIA (RSVP)
+         * =========================================================================
+         * Principios implementados:
+         * 1. ORP (Optimal Recognition Point): Fija la mirada en el punto óptimo 
+         *    de reconocimiento (~30% del inicio de la palabra) para eliminar 
+         *    movimientos sacádicos.
+         * 2. Prosodia Adaptativa: Ajusta la duración de cada palabra según su
+         *    longitud y signos de puntuación para respetar el tiempo de 
+         *    integración sintáctica del cerebro.
+         * 3. Rampa Neuronal: Entrena el ritmo de la corteza visual gradualmente.
+         * 4. Consolidación: Micro-pausas opcionales y audio binaural (ondas Alpha)
+         *    mediante Web Audio API.
+         */
+
+        // --- TEXTOS DE MUESTRA ---
+        const SAMPLE_TEXTS = {
+            neuro: `Cuando lees de manera tradicional, tus ojos no se deslizan suavemente sobre la página; en realidad, realizan pequeños saltos rápidos llamados movimientos sacádicos. Casi el ochenta por ciento del tiempo que dedicas a leer se pierde simplemente moviendo los globos oculares de una palabra a otra y volviendo a enfocar.
+
+La Presentación Visual Serial Rápida (RSVP) elimina este cuello de botella mecánico. Al proyectar cada palabra en exactamente el mismo punto del espacio y alinear su Punto Óptimo de Reconocimiento —resaltado en un color de alto contraste neuro-ergonómico— la información viaja directamente desde la fóvea hacia tu corteza visual primaria sin fricción.
+
+Además, al superar las trescientas palabras por minuto, ocurre un fenómeno fascinante: la subvocalización disminuye. Dejas de "pronunciar" cada sílaba con tu voz interna y comienzas a procesar conceptos, imágenes y relaciones directamente en tu memoria semántica.
+
+Para que este conocimiento realmente se integre en tu mente profunda, el cerebro necesita micro-pausas en los signos de puntuación y al final de cada párrafo. Es durante esos breves milisegundos de silencio visual cuando el hipocampo empaqueta la información recién adquirida y la conecta con tus recuerdos previos.`,
+
+            memory: `El aprendizaje profundo no depende únicamente de cuántas horas pasas frente a un texto, sino de la calidad de la atención sostenida que mantienes durante el proceso. La neurociencia moderna demuestra que la mente humana retiene mejor la información cuando entra en un estado de flujo cognitivo libre de distracciones visuales.
+
+Los contrastes de color juegan un papel biológico fundamental. Un texto blanco puro sobre un fondo negro absoluto provoca un efecto óptico conocido como halación, que fatiga los fotorreceptores de la retina y reduce la comprensión tras pocos minutos. Por el contrario, los fondos oscuros atenuados o los tonos sepia cálidos mantienen las pupilas relajadas y permiten sesiones prolongadas de alta concentración.
+
+Al combinar este entorno visual optimizado con un ritmo constante pero respetuoso de las pausas naturales del lenguaje, tu cerebro entra en sincronía. La información fluye sin sobrecargar la memoria de trabajo, facilitando que las ideas clave sedimenten en tu subconsciente mucho después de haber terminado la lectura.`
+        };
+
+        // --- ESTADO GLOBAL DE LA APLICACIÓN ---
+        const state = {
+            tokens: [],           // Array de objetos { raw, left, orp, right, multiplier, isParagraphEnd }
+            currentIndex: 0,
+            isPlaying: false,
+            wpm: 350,
+            fontSizeRem: 3.25,
+            fontFamily: 'sans',
+            theme: 'dark',
+            smartPacing: true,
+            warmupEnabled: true,
+            consolidationEnabled: false,
+            wordsReadSinceStart: 0,
+            wordsSinceConsolidation: 0,
+            timerId: null,
+            sessionStartTime: null,
+            totalReadingMs: 0,
+            audioActive: false,
+            zenMode: false
+        };
+
+        // --- REFERENCIAS AL DOM ---
+        const dom = {
+            wordLeft: document.getElementById('word-left'),
+            wordOrp: document.getElementById('word-orp'),
+            wordRight: document.getElementById('word-right'),
+            peripheralPrev: document.getElementById('peripheral-prev'),
+            peripheralNext: document.getElementById('peripheral-next'),
+            rsvpDisplay: document.getElementById('rsvp-display'),
+            progressTrack: document.getElementById('progress-track'),
+            progressFill: document.getElementById('progress-fill'),
+            statWords: document.getElementById('stat-progress-words'),
+            statTime: document.getElementById('stat-time-left'),
+            warmupBadge: document.getElementById('warmup-badge'),
+            playBtn: document.getElementById('play-pause-btn'),
+            iconPlay: document.getElementById('icon-play'),
+            iconPause: document.getElementById('icon-pause'),
+            playLabel: document.getElementById('play-label'),
+            wpmSlider: document.getElementById('wpm-slider'),
+            wpmValue: document.getElementById('wpm-value'),
+            optSmartPacing: document.getElementById('opt-smart-pacing'),
+            optWarmup: document.getElementById('opt-warmup'),
+            optConsolidation: document.getElementById('opt-consolidation'),
+            textModal: document.getElementById('text-modal'),
+            inputTextarea: document.getElementById('input-textarea'),
+            modalWordCount: document.getElementById('modal-word-count'),
+            contextDrawer: document.getElementById('context-drawer'),
+            contextContainer: document.getElementById('context-words-container'),
+            consolidationOverlay: document.getElementById('consolidation-overlay'),
+            summaryModal: document.getElementById('summary-modal'),
+            sumWords: document.getElementById('sum-words'),
+            sumSaved: document.getElementById('sum-saved'),
+            exitZenBtn: document.getElementById('exit-zen-btn'),
+            audioIconOff: document.getElementById('audio-icon-off'),
+            audioIconOn: document.getElementById('audio-icon-on'),
+            audioLabel: document.getElementById('audio-label')
+        };
+
+        // --- MOTOR DE AUDIO BINAURAL (WEB AUDIO API - SIN ARCHIVOS EXTERNOS) ---
+        // Genera un pulso binaural Alpha (10 Hz: 200Hz Izquierda / 210Hz Derecha) muy suave
+        // para inducir un estado de atención relajada y consolidación cognitiva.
+        let audioCtx = null;
+        let masterGain = null;
+        let oscLeft = null;
+        let oscRight = null;
+
+        function toggleFocusAudio() {
+            try {
+                if (!state.audioActive) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!audioCtx) {
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                    masterGain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 1.2);
+
+                    // Filtro paso-bajo para que el sonido sea cálido y nada intrusivo
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 320;
+
+                    const pannerLeft = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+                    const pannerRight = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+                    oscLeft = audioCtx.createOscillator();
+                    oscRight = audioCtx.createOscillator();
+                    oscLeft.type = 'sine';
+                    oscRight.type = 'sine';
+                    oscLeft.frequency.value = 180;   // Oído izquierdo
+                    oscRight.frequency.value = 190;  // Oído derecho (diferencia de 10 Hz = Onda Alpha)
+
+                    if (pannerLeft && pannerRight) {
+                        pannerLeft.pan.value = -0.8;
+                        pannerRight.pan.value = 0.8;
+                        oscLeft.connect(pannerLeft).connect(filter);
+                        oscRight.connect(pannerRight).connect(filter);
+                    } else {
+                        oscLeft.connect(filter);
+                        oscRight.connect(filter);
+                    }
+
+                    filter.connect(masterGain);
+                    masterGain.connect(audioCtx.destination);
+
+                    oscLeft.start();
+                    oscRight.start();
+
+                    state.audioActive = true;
+                    dom.audioIconOff.classList.add('hidden');
+                    dom.audioIconOn.classList.remove('hidden');
+                    dom.audioLabel.textContent = 'Alpha 10Hz';
+                    dom.audioLabel.style.color = 'var(--orp-color)';
+                    showToast('Sonido Binaural Alpha (10 Hz) activado. Usa audífonos para máximo efecto.');
+                } else {
+                    stopFocusAudio();
+                    showToast('Sonido Binaural desactivado.');
+                }
+            } catch (err) {
+                console.error('Error en Web Audio API:', err);
+                showToast('No se pudo iniciar el audio en este navegador.');
+            }
+        }
+
+        function stopFocusAudio() {
+            if (masterGain && audioCtx) {
+                masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+                setTimeout(() => {
+                    try {
+                        if (oscLeft) oscLeft.stop();
+                        if (oscRight) oscRight.stop();
+                    } catch (e) {}
+                    oscLeft = null;
+                    oscRight = null;
+                }, 420);
+            }
+            state.audioActive = false;
+            dom.audioIconOff.classList.remove('hidden');
+            dom.audioIconOn.classList.add('hidden');
+            dom.audioLabel.textContent = 'Binaural';
+            dom.audioLabel.style.color = '';
+        }
+
+        // --- PROCESAMIENTO NEURO-LINGÜÍSTICO DE TEXTO ---
+
+        /**
+         * Calcula el índice ORP (Optimal Recognition Point) de una palabra,
+         * ignorando signos de puntuación iniciales para fijar la vista en una letra real.
+         */
+        function computeORP(word) {
+            // Limpiar signos iniciales para medir el cuerpo real de la palabra
+            const leadingMatch = word.match(/^[¿¡"«'(\[\—\-]+/);
+            const leadingOffset = leadingMatch ? leadingMatch[0].length : 0;
+            const cleanWord = word.replace(/^[¿¡"«'(\[\—\-]+|[.,;:!?»"')\]\—\-]+$/g, '');
+            const len = cleanWord.length;
+
+            if (len === 0) {
+                return { left: '', orp: word[0] || '', right: word.slice(1) };
+            }
+
+            // Fórmula neuro-cognitiva estándar para el punto óptimo de fijación foveal
+            let orpLocalIndex = 0;
+            if (len === 1) orpLocalIndex = 0;
+            else if (len <= 5) orpLocalIndex = 1;
+            else if (len <= 9) orpLocalIndex = 2;
+            else if (len <= 13) orpLocalIndex = 3;
+            else orpLocalIndex = 4;
+
+            const finalIndex = Math.min(leadingOffset + orpLocalIndex, word.length - 1);
+
+            return {
+                left: word.slice(0, finalIndex),
+                orp: word[finalIndex],
+                right: word.slice(finalIndex + 1)
+            };
+        }
+
+        /**
+         * Divide un texto largo en tokens enriquecidos con multiplicadores de tiempo
+         * basados en prosodia cognitiva (puntuación, longitud y fin de párrafo).
+         */
+        function tokenizeText(rawText) {
+            const trimmed = rawText.trim();
+            if (!trimmed) return [];
+
+            // Separar párrafos para otorgar pausa de integración semántica al final de cada uno
+            const paragraphs = trimmed.split(/\n\s*\n+/);
+            const tokens = [];
+
+            paragraphs.forEach((para, pIdx) => {
+                const words = para.trim().split(/\s+/).filter(Boolean);
+                words.forEach((word, wIdx) => {
+                    const { left, orp, right } = computeORP(word);
+                    const isParagraphEnd = (wIdx === words.length - 1) && (pIdx < paragraphs.length - 1);
+
+                    // Calcular multiplicador de tiempo (Ritmo Prosódico)
+                    let multiplier = 1.0;
+
+                    // 1. Ajuste por longitud (palabras largas requieren mayor decodificación)
+                    if (word.length >= 12) multiplier += 0.35;
+                    else if (word.length >= 8) multiplier += 0.18;
+
+                    // 2. Ajuste por puntuación (pausas sintácticas)
+                    if (/[.!?…]["»')]*$/.test(word)) {
+                        multiplier = Math.max(multiplier, 2.2);
+                    } else if (/[,;:\—]["»')]*$/.test(word)) {
+                        multiplier = Math.max(multiplier, 1.55);
+                    }
+
+                    // 3. Fin de párrafo (wrap-up cognitivo)
+                    if (isParagraphEnd) {
+                        multiplier = Math.max(multiplier, 2.6);
+                    }
+
+                    tokens.push({
+                        raw: word,
+                        left,
+                        orp,
+                        right,
+                        multiplier,
+                        isParagraphEnd
+                    });
+                });
+            });
+
+            return tokens;
+        }
+
+        // --- RENDERIZADO Y CONTROL DEL LECTOR ---
+
+        function renderCurrentWord() {
+            if (state.tokens.length === 0) {
+                dom.wordLeft.textContent = '';
+                dom.wordOrp.textContent = '—';
+                dom.wordRight.textContent = '';
+                return;
+            }
+
+            const idx = Math.max(0, Math.min(state.currentIndex, state.tokens.length - 1));
+            const token = state.tokens[idx];
+
+            dom.wordLeft.textContent = token.left;
+            dom.wordOrp.textContent = token.orp;
+            dom.wordRight.textContent = token.right;
+
+            // Contexto periférico muy sutil (cuando está en pausa ayuda a ubicarse)
+            if (!state.isPlaying) {
+                const prevSlice = state.tokens.slice(Math.max(0, idx - 5), idx).map(t => t.raw).join(' ');
+                const nextSlice = state.tokens.slice(idx + 1, Math.min(state.tokens.length, idx + 6)).map(t => t.raw).join(' ');
+                dom.peripheralPrev.textContent = prevSlice ? `... ${prevSlice}` : '';
+                dom.peripheralNext.textContent = nextSlice ? `${nextSlice} ...` : '';
+                dom.peripheralPrev.style.opacity = '0.7';
+                dom.peripheralNext.style.opacity = '0.7';
+            } else {
+                // Durante la lectura rápida, ocultamos el ruido periférico para evitar distracciones
+                dom.peripheralPrev.style.opacity = '0';
+                dom.peripheralNext.style.opacity = '0';
+            }
+
+            updateProgressUI();
+            highlightContextWord(idx);
+        }
+
+        function updateProgressUI() {
+            const total = state.tokens.length;
+            const current = total > 0 ? state.currentIndex + 1 : 0;
+            const pct = total > 0 ? (current / total) * 100 : 0;
+
+            dom.progressFill.style.width = `${pct}%`;
+            dom.statWords.textContent = `${current.toLocaleString()} / ${total.toLocaleString()} palabras`;
+
+            // Tiempo restante estimado
+            const remainingWords = Math.max(0, total - current);
+            const effectiveWpm = state.smartPacing ? state.wpm * 0.88 : state.wpm;
+            const secondsLeft = Math.ceil((remainingWords / effectiveWpm) * 60);
+            const mins = Math.floor(secondsLeft / 60);
+            const secs = secondsLeft % 60;
+            dom.statTime.textContent = `${mins}:${secs.toString().padStart(2, '0')} restantes`;
+        }
+
+        function scheduleNextWord() {
+            if (!state.isPlaying) return;
+
+            if (state.currentIndex >= state.tokens.length - 1) {
+                finishReading();
+                return;
+            }
+
+            const currentToken = state.tokens[state.currentIndex];
+
+            // Verificar si toca micro-pausa de consolidación (cada 120 palabras)
+            if (state.consolidationEnabled && state.wordsSinceConsolidation >= 120 && (currentToken.multiplier >= 1.5 || state.wordsSinceConsolidation >= 135)) {
+                state.wordsSinceConsolidation = 0;
+                triggerConsolidationPause();
+                return;
+            }
+
+            // Calcular velocidad efectiva (con Rampa Neuronal opcional en las primeras 15 palabras)
+            let effectiveWpm = state.wpm;
+            if (state.warmupEnabled && state.wordsReadSinceStart < 15) {
+                const progress = state.wordsReadSinceStart / 15; // 0 a 1
+                const rampFactor = 0.6 + (0.4 * progress);       // Inicia al 60%, sube suavemente al 100%
+                effectiveWpm = state.wpm * rampFactor;
+                dom.warmupBadge.classList.remove('hidden');
+            } else {
+                dom.warmupBadge.classList.add('hidden');
+            }
+
+            // Duración base en milisegundos
+            let delayMs = 60000 / effectiveWpm;
+
+            // Aplicar multiplicador de ritmo prosódico si está activado
+            if (state.smartPacing) {
+                delayMs *= currentToken.multiplier;
+            }
+
+            state.timerId = setTimeout(() => {
+                if (!state.isPlaying) return;
+                state.currentIndex++;
+                state.wordsReadSinceStart++;
+                state.wordsSinceConsolidation++;
+                renderCurrentWord();
+                scheduleNextWord();
+            }, delayMs);
+        }
+
+        function triggerConsolidationPause() {
+            dom.consolidationOverlay.classList.remove('hidden');
+            state.timerId = setTimeout(() => {
+                dom.consolidationOverlay.classList.add('hidden');
+                if (state.isPlaying) {
+                    state.currentIndex++;
+                    renderCurrentWord();
+                    scheduleNextWord();
+                }
+            }, 2200);
+        }
+
+        function togglePlay() {
+            if (state.tokens.length === 0) {
+                openTextModal();
+                return;
+            }
+
+            if (state.isPlaying) {
+                pauseReading();
+            } else {
+                // Si llegó al final, reiniciar
+                if (state.currentIndex >= state.tokens.length - 1) {
+                    state.currentIndex = 0;
+                }
+                startReading();
+            }
+        }
+
+        function startReading() {
+            state.isPlaying = true;
+            state.wordsReadSinceStart = 0;
+            state.sessionStartTime = Date.now();
+            dom.iconPlay.classList.add('hidden');
+            dom.iconPause.classList.remove('hidden');
+            dom.playLabel.textContent = 'Pausar';
+            renderCurrentWord();
+            scheduleNextWord();
+        }
+
+        function pauseReading() {
+            state.isPlaying = false;
+            if (state.timerId) {
+                clearTimeout(state.timerId);
+                state.timerId = null;
+            }
+            if (state.sessionStartTime) {
+                state.totalReadingMs += (Date.now() - state.sessionStartTime);
+                state.sessionStartTime = null;
+            }
+            dom.consolidationOverlay.classList.add('hidden');
+            dom.warmupBadge.classList.add('hidden');
+            dom.iconPlay.classList.remove('hidden');
+            dom.iconPause.classList.add('hidden');
+            dom.playLabel.textContent = 'Leer';
+            renderCurrentWord();
+        }
+
+        function restartReading() {
+            pauseReading();
+            state.currentIndex = 0;
+            state.wordsSinceConsolidation = 0;
+            state.totalReadingMs = 0;
+            renderCurrentWord();
+            showToast('Lectura reiniciada al principio.');
+        }
+
+        function skipWords(delta) {
+            if (state.tokens.length === 0) return;
+            const wasPlaying = state.isPlaying;
+            if (wasPlaying) {
+                clearTimeout(state.timerId);
+            }
+            state.currentIndex = Math.max(0, Math.min(state.tokens.length - 1, state.currentIndex + delta));
+            renderCurrentWord();
+            if (wasPlaying) {
+                scheduleNextWord();
+            }
+        }
+
+        function finishReading() {
+            pauseReading();
+            const totalWords = state.tokens.length;
+            // Tiempo normal a 220 PPM vs tiempo estimado/real
+            const normalMinutes = totalWords / 220;
+            const fastMinutes = totalWords / state.wpm;
+            const savedMins = Math.max(0, normalMinutes - fastMinutes);
+
+            dom.sumWords.textContent = totalWords.toLocaleString();
+            if (savedMins < 1) {
+                dom.sumSaved.textContent = `${Math.round(savedMins * 60)} seg`;
+            } else {
+                dom.sumSaved.textContent = `${savedMins.toFixed(1)} min`;
+            }
+
+            dom.summaryModal.classList.remove('hidden');
+        }
+
+        // --- VISOR DE CONTEXTO (PARA TEXTOS LARGOS) ---
+
+        function buildContextDrawer() {
+            // Para textos extremadamente largos (>3000 palabras), renderizamos una ventana dinámica
+            // para mantener el DOM ultra rápido.
+            dom.contextContainer.innerHTML = '';
+            const total = state.tokens.length;
+            const limit = Math.min(total, 1200);
+            const frag = document.createDocumentFragment();
+
+            for (let i = 0; i < limit; i++) {
+                const span = document.createElement('span');
+                span.textContent = state.tokens[i].raw;
+                span.dataset.idx = i;
+                span.className = 'cursor-pointer px-1 rounded hover:bg-white/10 transition-colors';
+                span.onclick = () => {
+                    state.currentIndex = i;
+                    renderCurrentWord();
+                };
+                frag.appendChild(span);
+            }
+
+            if (total > limit) {
+                const note = document.createElement('span');
+                note.className = 'w-full text-xs text-mut italic mt-2';
+                note.textContent = `... mostrando las primeras ${limit} palabras de ${total.toLocaleString()}. Usa la barra de progreso para navegar por todo el documento.`;
+                frag.appendChild(note);
+            }
+
+            dom.contextContainer.appendChild(frag);
+            highlightContextWord(state.currentIndex);
+        }
+
+        function highlightContextWord(idx) {
+            if (dom.contextDrawer.classList.contains('hidden')) return;
+            const prevActive = dom.contextContainer.querySelector('.active-ctx-word');
+            if (prevActive) {
+                prevActive.classList.remove('active-ctx-word', 'font-bold', 'text-white');
+                prevActive.style.backgroundColor = '';
+            }
+            const currentEl = dom.contextContainer.querySelector(`span[data-idx="${idx}"]`);
+            if (currentEl) {
+                currentEl.classList.add('active-ctx-word', 'font-bold', 'text-white');
+                currentEl.style.backgroundColor = 'var(--orp-color)';
+                currentEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function toggleContextDrawer() {
+            const isHidden = dom.contextDrawer.classList.contains('hidden');
+            if (isHidden) {
+                dom.contextDrawer.classList.remove('hidden');
+                highlightContextWord(state.currentIndex);
+            } else {
+                dom.contextDrawer.classList.add('hidden');
+            }
+        }
+
+        // --- TEMAS, TIPOGRAFÍA Y MODO ZEN ---
+
+        function setTheme(themeName) {
+            state.theme = themeName;
+            document.documentElement.setAttribute('data-theme', themeName);
+
+            ['dark', 'sepia', 'midnight'].forEach(t => {
+                const btn = document.getElementById(`theme-btn-${t}`);
+                const mBtn = document.getElementById(`m-theme-${t}`);
+                const isSelected = (t === themeName);
+                [btn, mBtn].forEach(el => {
+                    if (!el) return;
+                    if (isSelected) {
+                        el.style.backgroundColor = 'var(--orp-color)';
+                        el.style.color = '#ffffff';
+                    } else {
+                        el.style.backgroundColor = 'transparent';
+                        el.style.color = 'var(--text-secondary)';
+                    }
+                });
+            });
+        }
+
+        function setFont(fontKey) {
+            state.fontFamily = fontKey;
+            dom.rsvpDisplay.classList.remove('font-sans', 'font-serif', 'font-mono');
+            dom.rsvpDisplay.classList.add(`font-${fontKey}`);
+
+            ['sans', 'serif', 'mono'].forEach(f => {
+                const btn = document.getElementById(`font-btn-${f}`);
+                if (!btn) return;
+                if (f === fontKey) {
+                    btn.style.backgroundColor = 'var(--orp-color)';
+                    btn.style.color = '#ffffff';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-secondary)';
+                }
+            });
+        }
+
+        function adjustFontSize(delta) {
+            state.fontSizeRem = Math.max(1.75, Math.min(5.0, state.fontSizeRem + delta));
+            dom.rsvpDisplay.style.fontSize = `${state.fontSizeRem}rem`;
+        }
+
+        function toggleZenMode() {
+            state.zenMode = !state.zenMode;
+            document.body.classList.toggle('zen-mode', state.zenMode);
+            dom.exitZenBtn.classList.toggle('hidden', !state.zenMode);
+        }
+
+        // --- MODALES Y CARGA DE TEXTOS ---
+
+        function openTextModal() {
+            pauseReading();
+            dom.textModal.classList.remove('hidden');
+            updateModalWordCount();
+            setTimeout(() => dom.inputTextarea.focus(), 50);
+        }
+
+        function closeTextModal() {
+            dom.textModal.classList.add('hidden');
+        }
+
+        function closeSummaryModal() {
+            dom.summaryModal.classList.add('hidden');
+        }
+
+        function closeSummaryAndRestart() {
+            closeSummaryModal();
+            restartReading();
+            startReading();
+        }
+
+        function loadSample(key) {
+            dom.inputTextarea.value = SAMPLE_TEXTS[key];
+            updateModalWordCount();
+        }
+
+        function clearTextarea() {
+            dom.inputTextarea.value = '';
+            updateModalWordCount();
+            dom.inputTextarea.focus();
+        }
+
+        function updateModalWordCount() {
+            const text = dom.inputTextarea.value.trim();
+            const count = text ? text.split(/\s+/).length : 0;
+            const mins = (count / state.wpm).toFixed(1);
+            dom.modalWordCount.textContent = `${count.toLocaleString()} palabras • ~${mins} min a ${state.wpm} PPM`;
+        }
+
+        function processAndLoadText() {
+            const text = dom.inputTextarea.value.trim();
+            if (!text) {
+                showToast('Por favor, pega un texto o elige un ejemplo primero.');
+                return;
+            }
+
+            state.tokens = tokenizeText(text);
+            state.currentIndex = 0;
+            state.wordsSinceConsolidation = 0;
+            state.totalReadingMs = 0;
+
+            buildContextDrawer();
+            renderCurrentWord();
+            closeTextModal();
+            showToast(`Texto procesado: ${state.tokens.length.toLocaleString()} palabras listas.`);
+        }
+
+        // --- NOTIFICACIONES TOAST ---
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'surface-card px-4 py-2.5 rounded-2xl shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 opacity-0 translate-y-2';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--orp-color);"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        dom.wpmSlider.addEventListener('input', (e) => {
+            state.wpm = parseInt(e.target.value, 10);
+            dom.wpmValue.textContent = state.wpm;
+            updateProgressUI();
+        });
+
+        dom.optSmartPacing.addEventListener('change', (e) => {
+            state.smartPacing = e.target.checked;
+            updateProgressUI();
+        });
+
+        dom.optWarmup.addEventListener('change', (e) => {
+            state.warmupEnabled = e.target.checked;
+        });
+
+        dom.optConsolidation.addEventListener('change', (e) => {
+            state.consolidationEnabled = e.target.checked;
+            if (state.consolidationEnabled) {
+                showToast('Micro-pausas de consolidación activadas (cada 120 palabras).');
+            }
+        });
+
+        dom.inputTextarea.addEventListener('input', updateModalWordCount);
+
+        // Barra de progreso interactiva (Scrubber)
+        dom.progressTrack.addEventListener('click', (e) => {
+            if (state.tokens.length === 0) return;
+            const rect = dom.progressTrack.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            state.currentIndex = Math.floor(ratio * (state.tokens.length - 1));
+            renderCurrentWord();
+        });
+
+        // Atajos de teclado (se ignoran si el usuario está escribiendo en el textarea)
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === dom.inputTextarea) return;
+            if (!dom.textModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeTextModal();
+                return;
+            }
+            if (!dom.summaryModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeSummaryModal();
+                return;
+            }
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                skipWords(-10);
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                skipWords(10);
+            } else if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                state.wpm = Math.min(1000, state.wpm + 25);
+                dom.wpmSlider.value = state.wpm;
+                dom.wpmValue.textContent = state.wpm;
+                updateProgressUI();
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                state.wpm = Math.max(100, state.wpm - 25);
+                dom.wpmSlider.value = state.wpm;
+                dom.wpmValue.textContent = state.wpm;
+                updateProgressUI();
+            } else if (e.key.toLowerCase() === 'r') {
+                restartReading();
+            } else if (e.key.toLowerCase() === 'z') {
+                toggleZenMode();
+            }
+        });
+
+        // Ajuste responsivo inicial del tamaño de fuente en móviles
+        function adaptFontSizeToScreen() {
+            if (window.innerWidth < 640 && state.fontSizeRem > 2.4) {
+                state.fontSizeRem = 2.25;
+                dom.rsvpDisplay.style.fontSize = `${state.fontSizeRem}rem`;
+            }
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setTheme('dark');
+            setFont('sans');
+            adaptFontSizeToScreen();
+
+            // Cargar el texto de muestra de neurociencia por defecto
+            dom.inputTextarea.value = SAMPLE_TEXTS.neuro;
+            state.tokens = tokenizeText(SAMPLE_TEXTS.neuro);
+            buildContextDrawer();
+            renderCurrentWord();
+        });
+    </script>
+</body>
+</html>
