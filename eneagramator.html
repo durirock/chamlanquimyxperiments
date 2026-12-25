@@ -249,7 +249,11 @@
             // --- ESTADO ---
             const [users, setUsers] = useState(() => JSON.parse(localStorage.getItem('enea_users')) || [{ id: 'Viajero', xp: 0, color: '#22d3ee' }]);
             const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('enea_tasks')) || {}); 
-            const [playlist, setPlaylist] = useState(() => JSON.parse(localStorage.getItem('enea_playlist')) || []);
+            const [playlist, setPlaylist] = useState(() => {
+                // Rutas guardadas con el formato antiguo (1,2,3,4,1): se quita el punto de cierre repetido
+                const p = JSON.parse(localStorage.getItem('enea_playlist')) || [];
+                return (p.length > 2 && p[0] === p[p.length - 1]) ? p.slice(0, -1) : p;
+            });
             const [quickTasks, setQuickTasks] = useState(() => JSON.parse(localStorage.getItem('enea_quicktasks')) || []);
             const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem('enea_logs')) || []);
             
@@ -262,6 +266,10 @@
             const [globalTimer, setGlobalTimer] = useState(0);
             const [isPaused, setIsPaused] = useState(false);
             const [isCircuitClosed, setIsCircuitClosed] = useState(false); 
+            const [stepSeq, setStepSeq] = useState(0);             // cambia en cada paso: reinicia el reloj
+            const [doneNodes, setDoneNodes] = useState([]);        // pasos cumplidos en esta misión
+            const [skippedNodes, setSkippedNodes] = useState([]);  // pasos omitidos (segunda ronda)
+            const [secondRound, setSecondRound] = useState(false);
             
             // UI States
             const [showConfig, setShowConfig] = useState(false);
@@ -455,14 +463,10 @@
                 return () => { if (pipIntervalRef.current) clearInterval(pipIntervalRef.current); };
             }, []);
 
-            // --- VALIDAR CIERRE DE CIRCUITO ---
-            useEffect(() => {
-                if (playlist.length > 2 && playlist[0] === playlist[playlist.length - 1]) {
-                    setIsCircuitClosed(true);
-                } else {
-                    setIsCircuitClosed(false);
-                }
-            }, [playlist]);
+            // --- CIRCUITO ---
+            // El circuito se cierra solo: el último punto vuelve al primero (se dibuja), sin repetirlo en la ruta.
+            // Antes había que volver a marcar el primer punto, y eso hacía que su tarea se ejecutara dos veces.
+            useEffect(() => { setIsCircuitClosed(playlist.length >= 1); }, [playlist]);
 
             // --- NODOS ---
             const nodes = useMemo(() => {
@@ -552,20 +556,11 @@
 
             const handleLongPressAction = (nodeId) => {
                 AudioEngine.playLongPressConfirm();
+                if (isCampaignActive) return;
                 setPlaylist(prev => {
-                    if (prev.includes(nodeId)) {
-                        if (prev.length > 2 && prev[0] === nodeId) {
-                             if (prev[prev.length - 1] === nodeId) return prev.slice(0, -1);
-                             else {
-                                 if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
-                                 return [...prev, nodeId];
-                             }
-                        }
-                        return prev.filter(id => id !== nodeId);
-                    } else {
-                        if (navigator.vibrate) navigator.vibrate(50);
-                        return [...prev, nodeId];
-                    }
+                    if (prev.includes(nodeId)) return prev.filter(id => id !== nodeId);   // volver a mantener = sacarlo
+                    if (navigator.vibrate) navigator.vibrate(prev.length ? 50 : [50, 50, 50]);
+                    return [...prev, nodeId];
                 });
             };
 
@@ -581,9 +576,9 @@
                     const dpr = window.devicePixelRatio || 1;
                     const rect = containerRef.current.getBoundingClientRect();
                     
-                    canvas.width = rect.width * dpr;
-                    canvas.height = rect.height * dpr;
-                    ctx.scale(dpr, dpr);
+                    const W = Math.round(rect.width * dpr), H = Math.round(rect.height * dpr);
+                    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                     
                     const width = rect.width;
                     const height = rect.height;
@@ -647,6 +642,10 @@
                         ctx.lineWidth = 3; ctx.strokeStyle = '#00F0FF'; 
                         ctx.shadowBlur = lightsOn ? 10 : 0; 
                         ctx.shadowColor = '#00F0FF'; ctx.stroke();
+                        // cierre del circuito: el último punto vuelve al primero
+                        const pUlt = getPos(nodes[playlist[playlist.length - 1]]), pPri = getPos(nodes[playlist[0]]);
+                        ctx.beginPath(); ctx.setLineDash([6, 8]); ctx.moveTo(pUlt.x, pUlt.y); ctx.lineTo(pPri.x, pPri.y);
+                        ctx.strokeStyle = questCompleted ? '#FFD700' : 'rgba(0,240,255,0.55)'; ctx.stroke(); ctx.setLineDash([]);
                         
                         if ((isCampaignActive && currentStepIndex > 0) || questCompleted) {
                             ctx.beginPath();
@@ -738,22 +737,31 @@
             }, [nodes, tasks, playlist, isCampaignActive, currentStepIndex, isPaused, questCompleted, lightsOn]);
 
             // --- TIMERS ---
+            // Se calculan contra el reloj real (fin = ahora + restante). Si el teléfono se bloquea o la
+            // pestaña queda atrás, al volver el tiempo es el correcto. stepSeq reinicia el conteo en cada paso.
             useEffect(() => {
-                let interval = null;
-                if (isCampaignActive && !isPaused) {
-                    interval = setInterval(() => {
-                        if (timer > 0) setTimer(t => t - 1);
-                        if (globalTimer > 0) setGlobalTimer(t => t - 1);
-                        
-                        if (timer === 0 && !isPaused) {
-                            setIsPaused(true);
-                            AudioEngine.playGong(); 
-                            setTimerEndModal(true); 
-                        }
-                    }, 1000);
-                }
-                return () => clearInterval(interval);
-            }, [isCampaignActive, isPaused, timer, globalTimer]);
+                if (!isCampaignActive || isPaused) return;
+                const t0 = Date.now(), finPaso = t0 + timer * 1000, finTotal = t0 + globalTimer * 1000;
+                let sono = false;
+                const tic = () => {
+                    const ahora = Date.now();
+                    const resto = Math.max(0, Math.ceil((finPaso - ahora) / 1000));
+                    setTimer(resto);
+                    setGlobalTimer(Math.max(0, Math.ceil((finTotal - ahora) / 1000)));
+                    if (resto === 0 && !sono) {
+                        sono = true;
+                        setIsPaused(true);
+                        AudioEngine.playGong();
+                        setTimerEndModal(true);
+                        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+                    }
+                };
+                const iv = setInterval(tic, 500);
+                const alVolver = () => { if (document.visibilityState === 'visible') tic(); };
+                document.addEventListener('visibilitychange', alVolver);
+                return () => { clearInterval(iv); document.removeEventListener('visibilitychange', alVolver); };
+                // eslint-disable-next-line
+            }, [isCampaignActive, isPaused, stepSeq]);
 
             // --- LÓGICA DE NEGOCIO ---
             const handleStartNewCampaign = () => { setNewCampaignModal(true); };
@@ -792,8 +800,8 @@
                 setTaskModal({ isOpen: false, nodeId: null, prefillTitle: "", quickTaskId: null });
             };
             const startCampaign = () => {
-                if (playlist.length === 0) return alert("Ruta vacía.");
-                if (!isCircuitClosed) return alert("El circuito debe cerrarse (retornar al inicio) para activar la energía.");
+                if (playlist.length === 0) return alert("Ruta vacía: mantén presionado un punto para sumarlo.");
+                setDoneNodes([]); setSkippedNodes([]); setSecondRound(false);
                 
                 let totalSec = 0;
                 playlist.forEach(id => {
@@ -807,13 +815,14 @@
                 AudioEngine.playSuccess();
                 togglePiP();
             };
-            const loadStep = (index) => {
-                const nodeId = playlist[index];
+            const loadStep = (index, lista = playlist) => {
+                const nodeId = lista[index];
                 const task = tasks[nodeId];
                 const duration = task && task.time ? task.time * 60 : 25 * 60; 
                 setStepTotalTime(duration); 
                 setTimer(duration);
                 setIsPaused(false);
+                setStepSeq(n => n + 1);
                 if (nodeId === 3 || nodeId === 6) {
                     setTimeout(() => { 
                         setShockQuote(FOURTH_WAY_QUOTES[Math.floor(Math.random() * FOURTH_WAY_QUOTES.length)]);
@@ -835,15 +844,37 @@
                     }
                 }
                 AudioEngine.playSuccess();
+                const hechos = [...doneNodes, nodeId];
+                setDoneNodes(hechos);
+                avanzar(hechos, skippedNodes);
+            };
+            // Omitir: el paso queda pendiente (sin Pv) y se ofrece al final en una segunda ronda
+            const skipStep = () => {
+                const nodeId = playlist[currentStepIndex];
+                const omitidos = [...skippedNodes, nodeId];
+                setSkippedNodes(omitidos);
+                avanzar(doneNodes, omitidos);
+            };
+            const avanzar = (hechos, omitidos) => {
+                setTimerEndModal(false);
                 if (currentStepIndex < playlist.length - 1) {
                     const nextIdx = currentStepIndex + 1;
                     setCurrentStepIndex(nextIdx);
                     loadStep(nextIdx);
+                } else if (omitidos.length && !secondRound &&
+                           confirm(`Omitiste ${omitidos.length} paso${omitidos.length > 1 ? 's' : ''}. ¿Intentarlo${omitidos.length > 1 ? 's' : ''} ahora en una segunda ronda?`)) {
+                    setSecondRound(true);
+                    setSkippedNodes([]);
+                    setPlaylist(omitidos);
+                    setCurrentStepIndex(0);
+                    let resto = 0; omitidos.forEach(id => { resto += (tasks[id]?.time || 25) * 60; });
+                    setGlobalTimer(resto);
+                    loadStep(0, omitidos);
                 } else {
-                    finishCampaign();
+                    finishCampaign(hechos);
                 }
             };
-            const finishCampaign = () => {
+            const finishCampaign = (hechos = doneNodes) => {
                 setIsCampaignActive(false);
                 setIsCircuitClosed(false);
                 setQuestCompleted(true); 
@@ -853,7 +884,7 @@
                 const rewardName = tasks[0]?.title || "Misión Cumplida";
                 let sessionXP = 0;
                 const userXPBreakdown = {};
-                playlist.forEach(nodeId => {
+                hechos.forEach(nodeId => {                       // solo lo cumplido (lo omitido no suma)
                     const t = tasks[nodeId];
                     if(t) {
                         sessionXP += (t.xp || 0);
@@ -867,7 +898,8 @@
                     totalXP: sessionXP,
                     reward: rewardName,
                     participants: Object.keys(userXPBreakdown),
-                    completed_tasks_details: playlist.map(nid => tasks[nid]).filter(t=>t).map(t=>({user:t.user, name:t.title, xp:t.xp, time:t.time}))
+                    completed_tasks_details: hechos.map(nid => tasks[nid]).filter(t=>t).map(t=>({user:t.user, name:t.title, xp:t.xp, time:t.time})),
+                    skipped: skippedNodes.map(nid => tasks[nid]?.title || ('Punto ' + nid))
                 };
                 setLogs([newLog, ...logs]);
                 setVictoryModal({ rewardName, totalXP: sessionXP, userXP: userXPBreakdown });
@@ -908,7 +940,9 @@
                 if (!minutesToAdd || minutesToAdd <= 0) return;
                 setTimerEndModal(false);
                 setTimer(prev => prev + (minutesToAdd * 60)); 
+                setGlobalTimer(prev => prev + (minutesToAdd * 60));
                 setIsPaused(false); 
+                setStepSeq(n => n + 1);
             };
             const getMotivationalPhrase = () => {
                 const phrases = ["¡Excelente trabajo!", "¡Imparable!", "¡Una victoria más!", "¡El universo te sonríe!"];
@@ -1005,6 +1039,7 @@
                                             <button onClick={() => setIsPaused(!isPaused)} className="flex-1 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 py-2 rounded flex justify-center items-center gap-1 transition text-xs font-bold uppercase">
                                                 {isPaused ? <Play size={14}/> : <Pause size={14}/>}
                                             </button>
+                                            <button onClick={skipStep} title="Omitir: queda para una segunda ronda" className="flex-1 bg-gray-700/30 hover:bg-gray-600/50 text-gray-300 py-2 rounded flex justify-center items-center gap-1 transition text-xs font-bold uppercase">Omitir</button>
                                             <button onClick={nextStep} className="flex-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 py-2 rounded flex justify-center items-center gap-1 transition text-xs font-bold uppercase"><CheckCircle size={14}/></button>
                                         </div>
                                     </div>
@@ -1043,12 +1078,13 @@
                                 <div className="flex justify-between items-center mb-1">
                                     <h3 className="font-bold text-purple-400 text-xs uppercase flex items-center gap-1"><MapIcon size={14}/> Ruta</h3>
                                     <div className="flex gap-2 items-center">
-                                        {isCircuitClosed && !isCampaignActive && <span className="text-[10px] text-green-400 font-bold animate-pulse">CIRCUITO CERRADO</span>}
+                                        {isCircuitClosed && !isCampaignActive && <span className="text-[10px] text-green-400 font-bold animate-pulse">CIRCUITO CERRADO · {playlist.length} paso{playlist.length > 1 ? 's' : ''}</span>}
+                                        {isCampaignActive && secondRound && <span className="text-[10px] text-yellow-400 font-bold">SEGUNDA RONDA</span>}
                                         <button onClick={() => setPlaylist([])} className="text-[10px] text-red-400 hover:text-red-300 flex items-center"><RotateCcw size={10}/> Borrar</button>
                                     </div>
                                 </div>
                                 <div className="flex gap-1 overflow-x-auto pb-2 custom-scrollbar snap-x">
-                                    {playlist.length === 0 && <div className="text-xs text-gray-600 w-full text-center border border-dashed border-gray-800 rounded p-2">Ruta vacía</div>}
+                                    {playlist.length === 0 && <div className="text-xs text-gray-500 w-full text-center border border-dashed border-gray-800 rounded p-2">Mantén presionado un punto para sumarlo a la ruta · el circuito se cierra solo</div>}
                                     {playlist.map((nodeId, idx) => {
                                         const isActive = isCampaignActive && idx === currentStepIndex;
                                         const hasTask = !!tasks[nodeId];
@@ -1060,6 +1096,12 @@
                                         )
                                     })}
                                 </div>
+                                {!isCampaignActive && playlist.length === 0 && Object.keys(tasks).some(k => k !== '0') && (
+                                    <button onClick={() => setPlaylist(Object.keys(tasks).map(Number).filter(n => n >= 1 && n <= 9).sort((a, b) => a - b))}
+                                        className="w-full mt-2 py-2 rounded border border-cyan-700 text-cyan-300 hover:bg-cyan-900/40 text-xs uppercase tracking-widest">
+                                        Trazar con mis tareas
+                                    </button>
+                                )}
                                 {!isCampaignActive && playlist.length > 0 && (
                                     <button 
                                         onClick={startCampaign} 
@@ -1122,6 +1164,9 @@
                                     </button>
                                     <button onClick={() => document.getElementById('extra-time-input').focus()} className="bg-gray-700 hover:bg-gray-600 text-gray-300 py-3 px-6 rounded-lg transition border border-gray-600">
                                         No, necesito más tiempo
+                                    </button>
+                                    <button onClick={skipStep} className="bg-transparent hover:bg-gray-800 text-gray-400 py-3 px-6 rounded-lg transition border border-gray-700" title="Queda pendiente para una segunda ronda">
+                                        Omitir por ahora
                                     </button>
                                 </div>
                                 
