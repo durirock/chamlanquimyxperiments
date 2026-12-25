@@ -250,6 +250,8 @@
             text-shadow: 0 0 30px rgba(61,232,212,.35);
         }
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="mundointerior" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
     <div id="webgl-container"></div>
@@ -723,7 +725,7 @@
         animate();
 
         function init() {
-            scene = new THREE.Scene();
+            scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
             scene.fog = new THREE.Fog(0x02040a, 50, 250);
             clock = new THREE.Clock();
 

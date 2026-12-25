@@ -739,6 +739,8 @@
             color: var(--accent-warm); 
         }
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="micelator" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
 
@@ -1094,7 +1096,7 @@ animate();
 
 function init() {
     clock = new THREE.Clock();
-    scene = new THREE.Scene();
+    scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
     scene.background = new THREE.Color(0x02040a);
 
     camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1500);

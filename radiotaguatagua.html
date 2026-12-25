@@ -516,6 +516,8 @@
         }
 
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="radio" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
     <div id="touch-controls-container" class="touch-controls-container">
@@ -1224,7 +1226,7 @@
             buttonHyperspaceElement = document.getElementById('button-hyperspace');
 
 
-            scene = new THREE.Scene(); scene.background = new THREE.Color(0x000001); scene.fog = new THREE.FogExp2(0x000001, 0.0025);
+            scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {}); scene.background = new THREE.Color(0x000001); scene.fog = new THREE.FogExp2(0x000001, 0.0025);
             camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 7000);
             camera.position.set(0, 20, 70);
             audioListener = new THREE.AudioListener(); camera.add(audioListener); audioContext = audioListener.context;

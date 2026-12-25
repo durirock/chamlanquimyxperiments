@@ -331,6 +331,8 @@
         
         canvas { display: block; }
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="kalpa" data-nucleo="esferas/nucleo.html" data-auto="no"></script>
 </head>
 <body>
 
@@ -770,7 +772,7 @@
         function init() {
             ConfigManager.init();
             AudioSystem.init();
-            scene = new THREE.Scene();
+            scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
             scene.background = new THREE.Color(0x000000); 
             clock = new THREE.Clock();
             // FAR aumentado a 10000 para renderizar lo muy lejano

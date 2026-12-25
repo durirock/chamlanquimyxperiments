@@ -291,6 +291,8 @@ canvas#c { position: fixed; inset: 0; z-index: 1; }
 #btn-universe-mode:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
 #btn-universe-mode.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.05); box-shadow: 0 0 25px rgba(0,240,255,0.2); }
 </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="universo" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
 
@@ -434,7 +436,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
 renderer.setClearColor(0x020006, 1);
 
-const scene  = new THREE.Scene();
+const scene  = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
 
 const universeGroup = new THREE.Group(); 
 scene.add(universeGroup);

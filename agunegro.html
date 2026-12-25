@@ -311,6 +311,8 @@
         }
         @media (pointer: coarse) { .joystick-zone { display: block; } } /* Solo visible en pantallas táctiles */
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="agujero" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
 
@@ -473,7 +475,7 @@
             const container = document.getElementById('canvas-container');
 
             // Scene setup
-            scene = new THREE.Scene();
+            scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
             scene.background = new THREE.Color(0x020204);
             scene.fog = new THREE.FogExp2(0x020204, 0.015);
 
