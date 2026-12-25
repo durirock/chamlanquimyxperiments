@@ -102,6 +102,8 @@ canvas { display:block; cursor:none; }
   background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.015) 3px,rgba(0,0,0,0.015) 4px);
 }
 </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="lemniscata" data-nucleo="esferas/nucleo.html" data-auto="no"></script>
 </head>
 <body>
 
@@ -415,7 +417,7 @@ function init(){
   // Build smooth frames first
   buildBishopFrames();
 
-  scene    = new THREE.Scene();
+  scene    = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
   camera   = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.05, 10000);
   renderer = new THREE.WebGLRenderer({ antialias:true, logarithmicDepthBuffer:true });
   renderer.setSize(innerWidth, innerHeight);

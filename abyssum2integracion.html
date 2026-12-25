@@ -54,6 +54,8 @@
         #btn:hover { background:rgba(50,160,255,.07); border-color:rgba(90,190,255,.55);
             box-shadow:0 0 28px rgba(50,160,255,.12); color:rgba(200,240,255,.95); }
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="abyssum" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
 
@@ -645,7 +647,7 @@ function updPhysics(dt){
 // INIT & LOOP
 // ═══════════════════════════════════════════
 function init(){
-    scene=new THREE.Scene();
+    scene=new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
     scene.background=new THREE.Color(0x010410);
     scene.fog=new THREE.FogExp2(0x010410,.0011);
 

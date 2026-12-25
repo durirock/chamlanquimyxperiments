@@ -66,6 +66,8 @@
         }
         #phase-desc { font-size: 11px; color: #fff; letter-spacing: 2px; margin-top: 5px; opacity: 0.8; }
     </style>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="funk" data-nucleo="esferas/nucleo.html" data-auto="no"></script>
 </head>
 <body>
 
@@ -109,7 +111,7 @@
         // ======================================================================
         // 1. VISUALES ORGÁNICAS
         // ======================================================================
-        const scene = new THREE.Scene();
+        const scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
         scene.fog = new THREE.FogExp2(0x030100, 0.02);
         const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });

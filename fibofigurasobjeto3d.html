@@ -25,6 +25,8 @@
         #data { font-family: monospace; color: #00ffcc; margin-top: 10px; }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- La Música de las Esferas: la orquesta que nunca se repite. Se elige y se apaga desde su botón o desde la consola de la Orquesta -->
+<script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="fibo" data-nucleo="esferas/nucleo.html"></script>
 </head>
 <body>
     <div id="ui-layer">
@@ -55,7 +57,7 @@
         animate();
 
         function init() {
-            scene = new THREE.Scene();
+            scene = new THREE.Scene(); if (window.Esferas) Esferas.auroras(THREE, scene).catch(() => {});
             // Niebla crucial para que los objetos no "aparezcan" de golpe, sino que emerjan de la oscuridad
             scene.fog = new THREE.FogExp2(0x020205, 0.012);
 
